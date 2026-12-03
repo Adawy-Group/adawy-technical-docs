@@ -203,6 +203,15 @@ production deployment serving that host. Previews stay `noindex`
   `adawy-search-console` Google Cloud project, which scripts use without a key
   file: the Google organisation forbids service-account keys, and the scripts
   impersonate it instead.
+  The department's account was disabled on **30 November 2026**, which locked
+  those properties. Since **3 December 2026** each live site (six group
+  domains, jumeiracatering.com and zadalhkoul.com) also has a **URL-prefix
+  property** (`https://<domain>/`), owned by the department lead's Google
+  account and verified by an HTML file at the site root,
+  `public/google963fb83bad65b833.html` in each app. Delete that file and the
+  property stops being verified. adawypack.com gets its file at launch: its
+  production is pinned to the holding page. adawygroup.com also carries the
+  SEO team's own tag, in the group layout's metadata.
 - **IndexNow** tells Bing and the other IndexNow engines about changed URLs.
   Each app serves the same key file at its root (`docs/shipping.md` in the
   platform repo has the details).
