@@ -28,7 +28,7 @@ asks to be in search results. A site that is not indexed is closed on purpose.
 
 | Site | Built on | Indexed | Structured data | `llms.txt` |
 | ---- | -------- | ------- | --------------- | ---------- |
-| adawygroup.com | Next.js (platform) | Yes | Organization, WebSite, founder | No |
+| adawygroup.com | Next.js (platform) | Yes | Organization, WebSite, founder | Yes |
 | adawypack.com | Next.js (platform) | Yes | Organization, WebSite, services and offers; WebPage and breadcrumbs on the quote, compare and editor pages | Yes |
 | adawystudio.com | Next.js (platform) | Yes | Organization, WebSite | Yes |
 | adawyprint.com, adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
@@ -174,8 +174,11 @@ machine-readable form of the same choice.
 
 A plain-text summary of the site at `/llms.txt`, written for AI tools: what
 the company is, its pages in both languages, and the facts worth quoting
-(Pack's includes its guide's facts and projects). Pack, Studio, Software,
-Jumeira, Zad Al-Hkoul and ICOFFEE serve one. *Why we keep it modest:* it costs
+(Pack's includes its guide's facts and projects; the group's lists the
+thirteen companies, each linked to its own site). The group site, Pack,
+Studio, Software, Jumeira, Zad Al-Hkoul and ICOFFEE serve one. On the
+platform sites it is built from the same text as the pages, so when the
+words change in the dashboard, `llms.txt` follows at the next deploy. *Why we keep it modest:* it costs
 little and some assistants read it, but no major search engine has promised
 to use it, so it is a bonus and never a substitute for the page itself.
 
@@ -246,7 +249,9 @@ rough order of value:
 2. **Organization structured data** on those sites, the three link pages and
    Baron Menu, and **WebSite** structured data on every platform site that
    lacks it.
-3. **`llms.txt`** on every site that lacks one, adawygroup.com first.
+3. **`llms.txt`** on every site that lacks one. The group site has had one
+   since 8 December 2026; Print, Supplies, Marketing Solutions and Business
+   Development come next, because they already have their domains.
 4. **adawybusinessdevelopment.com stops blocking Google-Extended**, so Gemini
    can quote it like the other sites. This is Cloudflare's managed
    `robots.txt` setting, in a Cloudflare account held outside the
