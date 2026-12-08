@@ -278,11 +278,13 @@ Two sources feed it:
   and a fix shows before it is published. It checks title and description
   lengths per language, duplicates, the brand named in the home description,
   FAQ answers, image descriptions, and text left untranslated or as a
-  placeholder. The length bands are the brand sites' own
-  (`createSeoCopyTest`), *so the dashboard and the site's tests agree on what
-  fits*. The exception is adawygroup.com: its test is looser so the SEO
-  team's sheet goes in as written, and the dashboard still uses the standard
-  band there, so it marks some of the sheet's shorter group titles as short.
+  placeholder. The length bands are the ones each site's own tests use, *so the dashboard
+  and the build agree on what fits*: the brand sites' `createSeoCopyTest` by
+  default, and for adawygroup.com its own looser bands (so the SEO team's
+  sheet goes in as written), set as `seo` on its entry in `lib/sites.ts`.
+  The same setting tells the dashboard that the group's page titles render
+  whole (`title.absolute`), so the preview and the count add no
+  " · Adawy Group".
 - **Live site** (`lib/seo/scan.ts`) fetches the home page, `robots.txt`,
   `llms.txt`, the Markdown version of the home page and the sitemap, from the
   server, with a 12-second timeout and a 2 MB cap. It checks indexing, speed,
