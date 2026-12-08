@@ -10,8 +10,8 @@ tags: ['Group work', 'Monorepo', 'Next.js 16']
 
 **The brand-sites monorepo for Adawy Group.** A thin Next.js app per Adawy
 brand, built from shared `@adawy/*` packages. `group` is the full site,
-`studio` and `software` are those two companies' own sites, and the other
-twenty-eight apps are holding pages: five for the original flagships, and
+`studio`, `software` and `pack` are those three companies' own sites, and the
+other twenty-seven apps are holding pages: four for the original flagships, and
 twenty-three of the twenty-four added on 2026-09-29 for the brands in the
 designer's logo delivery (the twenty-fourth, `software`, has since become a
 site). This is the department's largest and most active codebase, and the one
@@ -20,7 +20,7 @@ every Group standard is written about.
 Private · Turborepo + pnpm 12.16.1 · Node 24 · TypeScript
 
 <Stats>
-  <Stat value="31" label="apps" hint="1 group site · 2 company sites · 28 holding pages" />
+  <Stat value="31" label="apps" hint="1 group site · 3 company sites · 27 holding pages" />
   <Stat value="10" label="shared packages" hint="@adawy/*" />
   <Stat value="3" label="platform locales" hint="en · ar · fr — group only serves fr" />
 </Stats>
@@ -38,7 +38,8 @@ apps/
 │                                             services, contact, careers (en/ar)
 ├── software/   Adawy Software              → adawysoftware.com (parked; served on
 │                                             its Vercel address), the desktop story (en/ar)
-├── pack/       Adawy Pack                  → adawypack.com, holding page (en/ar)
+├── pack/       Adawy Pack                  → adawypack.com, packaging of every kind: a 3D scroll
+│                                             story, material worlds, products, quote (en/ar)
 ├── print/      Adawy Print                 → adawyprint.com, holding page (en/ar)
 ├── supplies/   Adawy Supplies              → adawysupplies.com, holding page (en/ar)
 ├── marketing/  Adawy Marketing Solutions   → adawymarketingsolutions.com, holding page (en/ar)
@@ -54,7 +55,8 @@ packages/
 ├── brand-app/          @adawy/brand-app  the brand-app shell: layout, page, holding page, fonts, holding.css,
 │                                         BrandMark, entrances, icon bake
 ├── analytics/          @adawy/analytics  PostHog behind a consent banner, for every app
-├── gl/                 @adawy/gl         WebGL renderer create/dispose, resolution governor, DPR cap, meshopt, eases
+├── gl/                 @adawy/gl         WebGL renderer create/dispose, GPU capability probe, scene-build
+│                                         helpers, resolution governor, DPR cap, meshopt, eases
 ├── mail/               @adawy/mail       Resend mailer, header-safe senders, HTML escaping, rate limit, mail env
 ├── eslint-config/      the architecture-enforcing lint rules
 └── typescript-config/  shared tsconfig bases
@@ -71,7 +73,7 @@ so a brand's look cannot drift into a private copy of shared code. The two
 generations of holding app differ in where those values come from and in how
 much is bespoke:
 
-| | The five flagship holding apps | The twenty-three glyph holding apps |
+| | The four flagship holding apps | The twenty-three glyph holding apps |
 | --- | --- | --- |
 | Field and ink | The pair measured in that brand's `[data-brand]` block in `apps/group/app/globals.css` | The brand's palette 300 as the field, and whichever of the group's two inks clears AA on it |
 | Mark and entrance | Bespoke, animated per app; the copy and footer entrance is shared (`@adawy/brand-app/copy-entrance.css`) | The designer's glyph, drawn by `BrandMark`, with the shared bloom entrance (`@adawy/brand-app/entrance.css`) |
@@ -101,8 +103,12 @@ over dark: a rigged 3D character in a VR headset on one stage, with the home
 page's sections staged around her, About set inside the headset (the camera
 dives through her visor), and Work, Services, Contact and Careers pages. The
 Contact form takes an inquiry for several services and sends a branded mail to
-the studio and a receipt to the visitor in the form's language; every form is
-validated with zod on the server. On desktop, "look around with your head" is
+the studio and a receipt to the visitor in the form's language; every form
+checks one zod schema in the browser (react-hook-form, since #455) and again on
+the server. Job applications go to careers@adawygroup.com, because
+hiring@adawystudio.com, the address in the comps, does not exist on the
+studio's mail server: every application sent there bounced and reached nobody
+(#463). On desktop, "look around with your head" is
 opt-in and runs MediaPipe's face landmarker in a worker, so the camera image
 never leaves the device. The 3D loads after the page (on first interaction or
 idle), behind a quality ladder and a governor that steps down on slow devices,
@@ -125,6 +131,38 @@ that domain is still parked at the registrar, so the site is served on its
 Vercel address, which is `noindex` like any host that is not the production
 one.
 
+**`pack` is Adawy Pack's own site.** It replaced the holding page at
+adawypack.com on 2026-12-06 (#455), after a build that began on 2026-11-24
+(#438). Adawy Pack makes packaging of every kind, not only flexible packs, and
+the site shows that breadth: the front page is a scroll story around one live
+three.js pack (a Blender-built pouch that turns into the other families, parts
+into its films and runs off a film roll), and behind it are a page per material
+(paper, plastic, glass, metal, flexible), a product catalogue with a 3D page
+and a design editor per product, a two-product comparison, a packaging guide,
+work, contact and a step-by-step quote that takes files. Contact and quote are
+Server Actions through `@adawy/mail` with react-hook-form and zod, a honeypot
+and a rate limit, and without `RESEND_API_KEY` a message fails visibly and is
+logged whole, so nothing is lost in silence. Three things to know before
+changing it:
+
+- **The catalogue is a stand-in.** `lib/catalog/products.ts` is written by a
+  script from ranges researched in published sources, until Adawy Pack
+  supplies its own, so treat a product's facts as placeholders. AR on a phone
+  is built but untested on real devices.
+- **Phones never wait for the 3D.** On a phone (`(max-width: 767px),
+  (pointer: coarse)`) the page opens on the still pack set with the headline,
+  and the live stage starts after `load` and an idle moment (#469), because
+  the preloader had held a phone for about five seconds before the headline.
+  A page at rest does no work: frame loops read layout only when
+  `lib/motion/page-moves.ts` says something moved (a scroll, a resize, a DOM
+  change), because reading it every frame kept a slowed phone's main thread
+  at 99% with nothing on screen moving. Under a software GL renderer, which
+  is what PageSpeed runs, a product page loads neither three.js nor zod
+  (#470): the AR panel had imported three.js only to ask whether the phone
+  supports AR.
+- **The font may never reach a public repo.** Thmanyah Sans's licence allows
+  web embedding but not sharing the files.
+
 **`@adawy/brand-app` is the shell every holding app is built on.** It owns
 everything around the holding page that each app used to copy: the `[locale]`
 layout and metadata, the holding page itself, the fonts, `BrandMark`, the
@@ -141,7 +179,10 @@ holding app has no `i18n/navigation.ts` and no holding component of its own.
 `marketing` and `bizdev` moved on in the 2026-11-08 clean-up (#394), and the
 2026-11-23 refactor (#430) folded the old `@adawy/holding` body into it.
 `software` uses the shell's layout, `createBrandPage`, entrance and icon bake
-around its own story. `apps/studio` uses only the icon bake and `BrandMark`
+around its own story, and `pack` the layout, `createBrandPage` and icon bake
+around its pages. Pack also passes the layout `clientMessages`, the message
+namespaces its client components read, so the rest of its copy is not sent to
+the browser on every page. `apps/studio` uses only the icon bake and `BrandMark`
 (through `@adawy/brand-app/brand-mark`, which skips the layout and its fonts,
 with the petal entrance passed as `pieceClassName`), and `apps/group` none of
 it, deliberately, because their routing, sitemap and layout all differ, so
@@ -156,7 +197,10 @@ configuration. `@adawy/mail` and `@adawy/gl` came out the same way on
 2026-11-23 (#432), once `group`, `software` and `studio` each carried a fork of
 the same mailer and WebGL renderer code, and the same refactor folded the
 holding package into `@adawy/brand-app` and `@adawy/site` and the token
-package into `@adawy/ui`, because neither had a job left of its own.
+package into `@adawy/ui`, because neither had a job left of its own. The GPU
+capability probe and the scene-build helpers followed into `@adawy/gl` on
+2026-12-05 (#449), once Pack needed them too and the pattern that spots a
+software renderer had three copies.
 `@adawy/utils` is still waiting for a second caller. What `group` does not
 share lives in its own `features/` + `platform/` layering
 ([ADR-011](/architecture/adrs)).
@@ -167,21 +211,24 @@ Planned but not built: `apps/sites` (the multi-tenant long tail,
 
 ## Stack
 
-| | Version (Nov 2026) |
+| | Version (Dec 2026) |
 | --- | --- |
 | Runtime | Node 24 (`engines: 24.x`) |
-| Framework | Next.js 16.4.5, React 19.3.1, next-intl 4 |
+| Framework | Next.js 16.5.0, React 19.3.1, next-intl 4 |
 | Language | TypeScript 7 (`tsc`) side by side with TypeScript 6, which typescript-eslint and Next still load as an API |
 | Styling | Tailwind CSS 4.3, shadcn 4 on Base UI 1.9, Hugeicons |
-| Motion & 3D | GSAP 3.15 + Lenis 1.3 (`@adawy/motion`), three.js 0.187, Rapier 0.21; `studio` adds matter-js and MediaPipe |
+| Motion & 3D | GSAP 3.15 + Lenis 1.3 (`@adawy/motion`), three.js 0.187, Rapier 0.21; `studio` adds matter-js and MediaPipe, `pack` matter-js and a QR encoder (`uqr`) |
 | Forms & email | react-hook-form 7 + zod 4, Resend 6, BotID |
-| Analytics | posthog-js 1 behind a consent banner (`@adawy/analytics`); the Meta Pixel on the group site |
+| Analytics | posthog-js 1 behind a consent banner (`@adawy/analytics`); Google Tag Manager and the Meta Pixel on the group site |
 | Tooling | Turborepo 2.11, pnpm 12.16.1, ESLint 10 (flat config), Prettier 3, Vitest 5 |
 
 `typescript` in every `package.json` is an alias to
 `@typescript/typescript6`, and `@typescript/native` is TypeScript 7. That split
 follows the TS 7.0 announcement: the fast compiler does the typechecking while
 the tools that need the JS API keep working.
+
+Next 16.5 deprecated `next/image`'s `priority`. The image that has to be in
+the first screen takes `preload` instead (#462).
 
 Because every app pins `next` and the rest in its own `package.json`, a
 dependency bump touches all thirty-one files and the lockfile, and CI verifies
@@ -220,6 +267,24 @@ pnpm --filter=group exec vitest run -t "message parity"
 pnpm --filter=group exec vitest                          # watch mode
 ```
 
+Three root scripts are run by hand:
+
+```bash
+node scripts/lighthouse.mjs pack       # build, serve and score every route template; fails under the floor
+node scripts/pagespeed.mjs <url>       # Google's PageSpeed on a deployed page (needs PAGESPEED_API_KEY)
+node scripts/indexnow.mjs pack         # send a live site's sitemap to IndexNow
+```
+
+`lighthouse.mjs` scores each page twice, on a software GL renderer (what
+PageSpeed sees) and on a real GPU (what a visitor sees), because a 3D page can
+pass one and fail the other. Its floors are 90 on mobile and 95 on desktop. It
+is local only, not a CI job. PageSpeed is the number the SEO team reads, and it
+reads lower than a local run (the group home scored 54 to 62 there while
+Lighthouse on a laptop read 90+), so check a performance change with
+`pagespeed.mjs` once it is deployed. It needs the key because the keyless
+quota is shared and usually spent. `indexnow.mjs` runs in the deploy workflow
+([below](#ci-and-deployment)), so you only need it after a hand deploy.
+
 `apps/group` also carries about twenty-five hand-run asset scripts
 (`patterns:bake`, `blender:bake`, `polyhaven:fetch`, `models:recolor`,
 `software:work`, …) that regenerate the committed 3D models, textures,
@@ -228,10 +293,12 @@ icons, `favicon.ico` and the Open Graph card from the brand's artwork
 (`studio` also has `work:bake`, and `software` has `work:sync`).
 Secrets for the group's forms (`RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM`)
 are listed in `apps/group/.env.example`, and the software chat's (`CHAT_TO`,
-`CHAT_FROM`) in `apps/software/.env.example`. `studio` has no example file:
-`apps/studio/lib/env/env.ts` reads the Resend key, `INQUIRY_TO`,
-`INQUIRY_FROM` and `RESEND_SEGMENT_ID` (the newsletter). All three apps parse
-them with `parseMailEnv` from `@adawy/mail`, so a malformed value fails the
+`CHAT_FROM`) in `apps/software/.env.example`. `studio` and `pack` have no
+example file: `apps/studio/lib/env/env.ts` reads the Resend key, `INQUIRY_TO`,
+`INQUIRY_FROM` and `RESEND_SEGMENT_ID` (the newsletter), and
+`apps/pack/lib/env/env.ts` the Resend key, `CONTACT_TO` and `CONTACT_FROM`.
+All four apps parse them with `parseMailEnv` from `@adawy/mail`, so a
+malformed value fails the
 build the same way everywhere and a blank one counts as unset. A new build-time
 secret also goes into the build task's `env` list in `turbo.json`, because
 Turborepo hashes only the variables listed there and would otherwise reuse a
@@ -241,13 +308,16 @@ cached build after the value changed.
   `pnpm format:check` is a **separate CI gate** from `turbo lint`. The
   per-package lint scripts only reach `.ts`/`.tsx`; README and CSS files drift
   too, so Prettier runs at the root. A green `turbo lint` does not mean CI will
-  pass.
+  pass. A red format check also stops the deploy, because `deploy` runs only
+  after `verify` passes: one test file failed it on `main` from the mail
+  package's arrival (2026-11-23) until #453 (2026-12-05), and no push deployed
+  in that time, so every merge was shipped by hand.
 </Callout>
 
 ## Tests
 
-Vitest, colocated, run with no config file. There are about 270 test files, and
-about 180 of them sit in `apps/group`. They test the pure `lib/` layer (scroll
+Vitest, colocated, run with no config file. There are about 320 test files, and
+about 170 of them sit in `apps/group`. They test the pure `lib/` layer (scroll
 curves, physics, camera fits, each brand scene's choreography, the inquiry and
 application schemas, CV reading, rate limit and email) because `lib/` holds no React or three.js and
 runs without a DOM. Every app runs a **message parity** test from
@@ -257,14 +327,21 @@ locale's keys. A missing key would otherwise fail only at render time in
 production, because next-intl does not check keys at build time. Every glyph
 brand also tests its mark: ink on field at 4.5:1 or better, and no duplicate
 piece, since each piece's path is its React key.
-`group` adds `brand-spelling` and `seo` checks on its messages. `software`
-tests its chat, work list and structured data, and `studio` its inquiry,
-application and newsletter. The packages test locales and direction (`i18n`),
-identity, routes, robots, alternates, the proxy, the organisation structured
+`group` adds `brand-spelling` and `seo` checks on its messages. The seven other
+apps with a production domain run `createSeoCopyTest` from
+`@adawy/site/testing`, which fails the build when the home page's title or
+description leaves its length band ([Search & AI](/standards/seo)), because
+four live sites had descriptions that search results were cutting
+mid-sentence. `software` tests its chat, work list and structured data,
+`studio` its inquiry, application and newsletter, and `pack` its dielines,
+design editor, quote, contact, the pack's poses and its structured data. The
+packages test locales and direction (`i18n`),
+identity, routes and the sitemap, robots, alternates, the proxy, the organisation structured
 data and the brand `next.config` (`site`), the shell's layout and the holding
 page, including that it emits JSON-LD only on an indexable deploy
 (`brand-app`), the mailer, sender headers, escaping, rate limit and mail env
-(`mail`), the eases, frame policy and resolution governor (`gl`), consent
+(`mail`), the eases, frame policy, resolution governor, scene-build helpers
+and the software-renderer check (`gl`), consent
 (`analytics`), the scroll ease (`motion`), and `ui`. Tests moved with the code
 into `mail` and `gl`, so the app suites shrank by the same amount.
 
@@ -305,7 +382,9 @@ twenty-three glyph holding apps are `null`, so every one of their deployments
 is `noindex` until it gets a domain. A named host that does not serve the app
 yet has the same effect: adawysoftware.com is parked, so no `software`
 deployment is indexed until its DNS points at Vercel. adawybusinessdevelopment.com's DNS is on Cloudflare, not on
-Verpex with the other brand domains, so look there when it misbehaves. Every
+Verpex with the other brand domains, so look there when it misbehaves: its
+live `robots.txt`, for one, starts with a block list Cloudflare adds in front
+of the app's own. Every
 holding page links back to adawygroup.com, and on an indexable production
 deploy it also names Adawy Group as its parent organisation in Organization
 JSON-LD (`OrganizationLd` from `@adawy/site`). Before #430 that JSON-LD was
@@ -315,10 +394,15 @@ had neither the JSON-LD nor the group link. The group's brand pages link out thr
 `BRAND_PAGES` (#297), and that field stays `null` until the brand has a live
 domain (Software's included, while adawysoftware.com is parked), which hides
 the hero's "Visit site" pill (#328): a link to a `noindex` `*.vercel.app`
-page sends visitors somewhere search engines are told to ignore. The seven
-apps on a live domain serve the same IndexNow key file from `public/`, so a
-changed page can be pushed to search engines instead of waiting for a crawl;
-`software` does not have one yet. Old WordPress URLs that search engines still list are
+page sends visitors somewhere search engines are told to ignore. The eight
+apps that name a domain serve two files from `public/`, the same in each: the
+IndexNow key, so a changed page can be pushed to search engines instead of
+waiting for a crawl, and the Search Console ownership file, which proves the
+site to Google (`software`'s wait for its domain). Ownership is a file rather
+than a meta tag because one file name serves every site of an account, and the
+language redirect on `/` cannot get in its way. **Never delete it or let a
+redirect catch it:** Google fetches it again from time to time, and when it
+is gone the account stops being a verified owner of the property. Old WordPress URLs that search engines still list are
 permanent redirects in `apps/group/next.config.ts`
 ([Domains, DNS & Email](/architecture/domains-and-email)).
 
@@ -336,7 +420,13 @@ hand because Next's `MetadataRoute.Robots` cannot emit the `Content-Signal:`
 line. The signals say search and answer-time quoting are allowed and training
 is not, because the pages carry commissioned photography and brand copy. Since
 2026-09-24 each training crawler that ignores Content Signals also gets its own
-`Disallow`.
+`Disallow` (today GPTBot, ClaudeBot, CCBot and Applebot-Extended).
+Google-Extended left that list on 2026-12-06 (#464), because Google uses the
+one token for Gemini's training and for its live answers, so blocking it also
+kept every site out of Gemini's answers. The sitemaps list `x-default` beside
+each language and carry no `lastmod`, because the only date to hand was the
+build time, and a date that changes on every deploy teaches crawlers to ignore
+it. The policy behind all of this is on [Search & AI](/standards/seo).
 
 **Every app serves `/favicon.ico`.** The `icon.png` Next links from the page
 is not enough: browsers and crawlers still request `/favicon.ico` directly,
@@ -357,29 +447,46 @@ trailing-slash redirect (PostHog posts to `/e/`) and restores it for pages in
 `proxy.ts`; a new app that forgets either half loses its events or answers
 pages at two URLs.
 
-**The group site's Meta Pixel answers to nothing.** It arrived with the
-careers page (#346, #347, 2026-10-11 and 12), where the hiring ads land, and
-since #350 Meta's unaltered base code is in the `<head>` of every page, because
-that is where Events Manager looks for it. It runs for every visitor on the
-production deployment, and the consent banner now governs PostHog only. The
-rule is that nothing on the site may block or refuse the pixel, because the
-media buyer's campaigns are measured by it and Meta changes what its library
-requests without notice. So the group CSP allows Meta's hosts as a whole
-(`facebook.com`, `facebook.net`, `fbcdn.net` and their subdomains) rather than
-the paths seen so far (#351). The hosts live in
-`apps/group/platform/analytics/lib/meta-pixel.ts`, which is where to allow a
-new one if the browser console reports a CSP violation.
+**The group site's Meta Pixel and Google Tag Manager answer to nothing, and
+both start late.** The pixel arrived with the careers page (#346, #347,
+2026-10-11 and 12), where the hiring ads land, and since #350 Meta's unaltered
+base code is in the `<head>` of every page, because that is where Events
+Manager looks for it. Tag Manager joined it on the same terms on 2026-11-23
+(#437), with Google's install snippet in the `<head>`. There is one container,
+the SEO team's: the original sat under a Google account that has since been
+disabled, carried the same tags, and was removed (#448) because running both
+only doubled the tracking into a property nobody could open. Both run for
+every visitor on the production deployment only, and the consent banner
+governs PostHog alone.
+
+Since 2026-12-07 (#467, #468) both snippets stay server-rendered in the
+`<head>` but start on the first idle moment eight seconds after `window.load`
+(`platform/analytics/lib/after-load.ts`). With them earlier, PageSpeed counted
+about half a second of their blocking time against the home page on mobile.
+The cost, agreed for speed: a visit that ends before then is not counted by
+Google or Meta.
+
+The rule is that nothing on the site may block or refuse either, because the
+media buyer's campaigns and the SEO team's reports are measured by them and
+their libraries change what they request without notice. So the group CSP
+allows Meta's hosts as a whole (`facebook.com`, `facebook.net`, `fbcdn.net`
+and their subdomains, #351) and Google's documented hosts for Tag Manager and
+GA4 with Ads, rather than the paths seen so far. The hosts live in
+`apps/group/platform/analytics/lib/meta-pixel.ts` and `google-tag-manager.ts`
+beside it, which is where to allow a new one if the browser console reports a
+CSP violation.
 
 **Mail is one package; the emails are each app's own.** `@adawy/mail` holds
 what the three apps with forms used to fork: the Resend mailer behind a
 `Mailer` port, the header-safe sender helpers (a visitor's name never reaches
 a `From:` or `Reply-To:` header raw), HTML escaping, the sliding-window rate
 limit with per-form overrides, `clientKeyFrom` for the visitor's IP, and
-`parseMailEnv`. A fix to any of those now reaches `group`, `software` and
-`studio` at once, which is why it moved: three copies had already drifted
-(studio had grown a rate limiter of its own). The templates, email shells and
-copy stay in each app (`apps/group/platform/mail`, `apps/software/lib/mail`,
-`apps/studio/lib/*`), because they carry each brand's voice. The mailer
+`parseMailEnv`. A fix to any of those now reaches `group`, `software`,
+`studio` and `pack` at once, which is why it moved: three copies had already
+drifted (studio had grown a rate limiter of its own). The templates, email
+shells and copy stay in each app (`apps/group/platform/mail`,
+`apps/software/lib/mail`, `apps/studio/lib/*`, `apps/pack/lib/contact`),
+because they carry each brand's voice. The mailer
 reports a Resend failure as `{ ok: false }` instead of throwing, so a form
 shows its `failed` state rather than an error page.
 
@@ -403,7 +510,13 @@ after `dispose()`) replace the boots each app had written, because a renderer
 that is disposed but keeps its context counts against the browser's context
 limit until garbage collection, and the page that breaks is the next one.
 The package also holds the resolution governor, the DPR cap, the meshopt
-decoder and the shared eases. Scene code stays in the apps.
+decoder and the shared eases. `@adawy/gl/capability` asks once per session
+whether a real GPU is behind WebGL, and on a software rasterizer or none a
+scene is never booted and the page's plain version stands: three.js on the CPU
+freezes the tab, and every headless lab, PageSpeed included, renders that way
+(it measured 17 seconds of blocking time the day a boot ran inside its trace).
+`@adawy/gl/scene-build` holds the helpers that compile a scene before its
+first visible frame. Scene code stays in the apps.
 
 **shadcn components are ours to edit.** Everything under
 `packages/ui/src/components` was vendored by the CLI. When a consumer needs
@@ -425,6 +538,13 @@ comments. A PR that brings any of those back is a review comment, not a style
 preference. One typing makes the first rule cheap: `@adawy/ui`'s
 `css-properties.d.ts`, loaded by the `nextjs.json` and `react-library.json`
 tsconfig bases, lets `style` take `--*` custom properties without a cast.
+
+**The brand is عدوي in Arabic, with a final ي.** عدوى, the group's spelling
+until the founder corrected it in November 2026, reads as "infection" (#456).
+`apps/group/messages/brand-spelling.test.ts` rejects it and the أدوي forms in
+the group's messages, because a wrong form is one dot or letter and reads fine
+in a diff. The other apps have no such test, so check a new Arabic string by
+eye.
 
 **Studio's internal links are plain `<a>` on purpose.** next-intl's `Link`
 navigates on the client, and on the studio site that skipped each page's
@@ -454,8 +574,8 @@ broke it.
 | ---- | ------ |
 | `docs/pitfalls.md` | The bug ledger — read before your first scroll take |
 | `docs/stage.md` | The one canvas and the driver → channel → stage split |
-| `docs/perf.md` | The `full`/`lite` tier governor and what a new effect owes it |
-| `docs/shipping.md` | What is tracked, what is generated, what never ships |
+| `docs/perf.md` | The `full`/`lite` tier governor, what a new effect owes it, and how to measure a page |
+| `docs/shipping.md` | What is tracked, what is generated, what never ships, and the IndexNow and Search Console files |
 
 Also at the root: `README.md` (the tour and the commands), `AGENTS.md` (the
 Next.js and Turborepo warnings and the shadcn contract), `PRODUCT.md` (users,
@@ -483,8 +603,10 @@ flowchart LR
         R["resolve affected apps<br/>turbo --affected"] --> T["turbo lint typecheck<br/>test build<br/>two tasks at a time"]
         T --> F["format:check"]
         T --> A["accessibility<br/>axe, WCAG A/AA<br/>only when group was built"]
+        R --> H["hold<br/>drop HELD apps<br/>from production"]
     end
     V --> D["deploy<br/>one matrix job per affected app"]
+    D --> I["IndexNow<br/>production only"]
     D --> C["preview-comment<br/>(PRs only)"]
 ```
 
@@ -508,6 +630,19 @@ flowchart LR
   every app, and a name not in the map fails the run rather than deploying
   less than was asked. The deploy job refuses a hand run from any other
   branch, which would ship unmerged code to production (#327).
+- **An app can be held from production.** An app named in the workflow's
+  `HELD` list is verified and gets PR previews like any other, but no push
+  or hand run ships it to production (#453). It is for a site being rebuilt
+  while its domain still serves the old one, which a deploy from `main` would
+  replace: Pack was held this way until its launch, and `HELD` is empty
+  today. Launching is deleting the name. The filter tests itself on every run
+  and deploys nothing if it ever stops dropping a held app.
+- **Each production deploy pings IndexNow.** After an app's production deploy,
+  `scripts/indexnow.mjs` sends its live sitemap to IndexNow (Bing, and through
+  it ChatGPT search and Copilot), so a change is crawled in hours (#464). Apps
+  without a domain skip themselves, and the step is `continue-on-error`,
+  because a failed ping must never fail a deploy that worked. After a hand
+  deploy, run it yourself.
 - A **preflight** step checks each Vercel project id and root directory
   (`apps/<app>`) against the API. A wrong root directory would otherwise
   upload green and build the wrong thing.
@@ -536,7 +671,19 @@ flowchart LR
   runs are not starting, a
   red run says nothing about the code and a merged PR is not a deployed one:
   check the deployment itself, and follow the hand procedure on
-  [Deployment](/how-we-work/deployment).
+  [Deployment](/how-we-work/deployment). Pushes can deploy on their own again
+  since 5 December, once the minutes had reset and the format check passed.
+</Callout>
+
+<Callout type="warning">
+  **Vercel's Hobby plan allows 100 deployments a day, previews included.** A
+  change that reaches all thirty-one apps spends thirty-one on every push to
+  its PR and thirty-one more on its merge, so two such changes in one day
+  use the allowance up, and every deploy after that fails with
+  `api-deployments-free-per-day` ("try again in 24 hours"). The push run of
+  7 December failed that way. Spread package and dependency PRs across days,
+  and when it happens, redeploy the failed apps once the limit lifts with a
+  hand run that names them.
 </Callout>
 
 Full detail on [Deployment](/how-we-work/deployment).

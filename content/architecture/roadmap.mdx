@@ -78,20 +78,20 @@ e-commerce. Ship excellent websites, prove the platform, then add scope.
 ## What is next in the short term
 
 The phases are the direction; this is the queue in front of them, as of
-19 November 2026. Most items wait on an owner decision rather than on
+8 December 2026. Most items wait on an owner decision rather than on
 engineering, which is why each one names what unblocks it.
 
 | # | Item | Unblocked by | Why it matters |
 | - | ---- | ------------ | -------------- |
-| 0 | **Renew adawygroup.com before 15 December 2026** | Management, who hold the registrar account | The corporate site and every `@adawygroup.com` mailbox stop together if it lapses ([domains](/architecture/domains-and-email)) |
-| 1 | **Turn automatic CI back on** | The owner deciding to pay for Actions minutes (the spending limit is zero), then restoring the push and pull-request triggers in each repo still on `workflow_dispatch` | The minutes have run out every month since August; when they do even the platform deploys only [by hand](/how-we-work/deployment#most-workflows-run-only-by-hand), and every other repo never runs `verify` on a pull request |
-| 2 | **Content dashboard go-live** | The owner's go, then the steps below in order | The dashboard exists so a changed headline needs no developer ([ADR-014](/architecture/adrs)); in practice mode it saves nobody any work yet |
-| 3 | **Aladawy Shop after launch** | Engineering, plus the owner's Google account for Search Console | The shop has been live since 24 September. The old Next.js build on `aladawy-shop.vercel.app` has been out of search since 29 September but is still up and does not redirect; the rebuild's design calls for a redirect to aladawyshop.com |
-| 4 | **Aladawy Pack: a local WordPress and a safer deploy** | Engineering | The theme is in git since 2 October ([`aladawy-pack-wp`](/repositories/aladawy-pack-wp)), but nothing boots it locally and `deploy.sh` ships straight to live with no test and no staging copy |
-| 5 | **The remaining domains** | Whoever holds each name.com, Cloudflare or cPanel account adding the records the department sent; management buying the nine unregistered names | 15 group domains do not reach their sites ([the audit](/architecture/domains-and-email#the-rest-of-the-portfolio-the-27-october-audit)), and a site stays out of Google until its domain works |
-| 6 | **The training-video recorder into a repository** | Engineering | Without the scripts, every screen change makes a [training video](/guides/training-videos) stale with no cheap way to re-record it |
-| 7 | **Error tracking and uptime monitoring** | Engineering, and a sign-up | Sentry and Better Stack are chosen and not installed. Today a person checks the live sites after each deploy, so an outage between deploys is found by a visitor |
-| 8 | **The group-site performance pass** | Engineering | Phase 1 asks for 90+ mobile speed on launch pages; Software and the client sites are there, the group site's pass is in progress |
+| 1 | **Keep automatic CI on** | The owner deciding to pay for Actions minutes (the spending limit is zero) and for Vercel Pro, then restoring the push and pull-request triggers in each repo still on `workflow_dispatch` | The minutes reset on 1 December and the platform deploys on push again, but they have run out every month since August. Vercel's free plan also caps deployments at 100 a day, which one full 31-app push plus its previews can reach (it did on 7 December); then deploys go [by hand](/how-we-work/deployment#most-workflows-run-only-by-hand) |
+| 2 | **Content dashboard go-live** | The SEO and content teams' feedback on the demo, the owner's go, then the steps below in order | The dashboard exists so a changed headline needs no developer ([ADR-014](/architecture/adrs)). Since 7 December it covers all 40 sites and has a Search & AI tab, but in practice mode it saves nobody any work yet |
+| 3 | **The search and AI go-live list** | Domains first, then engineering | Structured data, `llms.txt` and Gemini access are missing on most sites, and 23 brand sites stay out of search until they have a domain ([the list](/standards/seo#still-to-do)) |
+| 4 | **Aladawy Shop: from quote-only to a full online store** | Business inputs: delivery fees per governorate, a real phone number, a returns policy, company papers for a payment provider | The shop has been live since 24 September but checkout can only ask for a quote: with no delivery fees there is no cash on delivery, and there is no card or wallet payment. The old Next.js build on `aladawy-shop.vercel.app` is out of search but still up and does not redirect to aladawyshop.com |
+| 5 | **Aladawy Pack: a local WordPress and a safer deploy** | Engineering | The theme is in git since 2 October ([`aladawy-pack-wp`](/repositories/aladawy-pack-wp)), but nothing boots it locally and `deploy.sh` ships straight to live with no test and no staging copy |
+| 6 | **The remaining domains** | Whoever holds each name.com, Cloudflare or cPanel account adding the records the department sent; management buying the nine unregistered names | 15 group domains do not reach their sites ([the audit](/architecture/domains-and-email#the-rest-of-the-portfolio-the-27-october-audit)), and a site stays out of Google until its domain works. adawysoftware.com still shows a parking page |
+| 7 | **The training-video recorder into a repository** | Engineering | Without the scripts, every screen change makes a [training video](/guides/training-videos) stale with no cheap way to re-record it |
+| 8 | **Error tracking and uptime monitoring** | Engineering, and a sign-up | Sentry and Better Stack are chosen and not installed. Today a person checks the live sites after each deploy, so an outage between deploys is found by a visitor |
+| 9 | **Confirm the mobile speed passes on PageSpeed** | Engineering | Phase 1 asks for 90+ mobile speed on launch pages. The group and Pack passes landed on 7 December; a local replica put the group home at 90 to 93, but PageSpeed on the live sites is the check that counts |
 
 Dashboard go-live, in order — each step depends on the one before:
 

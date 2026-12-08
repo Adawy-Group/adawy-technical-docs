@@ -6,5 +6,6 @@ export default {
   'i18n-rtl': 'i18n & RTL',
   testing: 'Testing',
   security: 'Security Basics',
-  ui: 'UI & Brand Standards'
+  ui: 'UI & Brand Standards',
+  seo: 'Search & AI (SEO)'
 }

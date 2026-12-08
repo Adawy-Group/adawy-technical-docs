@@ -117,17 +117,33 @@ deliver to Vercel, get no answer, and queue the mail for later.
   still serves it.
 - For a group brand, set its `site` in the group app's `BRAND_PAGES`, so its
   page on adawygroup.com links out to it.
+- **Check the app's `public/` has the IndexNow key file and the Search
+  Console ownership file**, the same two every live app serves. A new app
+  copies them from any of the others. Without them step 7 has nothing to
+  verify with, and the deploy's IndexNow step skips the app.
 
 ## 7. Tell the search engines
 
-1. In Google Search Console, add a **Domain property** for the domain. Google
-   gives you a `google-site-verification` TXT record. Add it at `@`, then press
-   Verify. If verification fails, retry after a few minutes, because the
-   nameservers may not all have the record yet.
+1. In Google Search Console, signed in as the account that owns the other
+   sites' properties, add a **URL-prefix property** for `https://<domain>/`
+   and choose the **HTML file** method. The file is already served from the
+   app's `public/`, so press Verify. Then add the SEO team as users of the
+   property. *Why a file, not a DNS record:* it ships with the code, so it
+   needs nobody with access to the zone, and one file name serves every site
+   of the account. Every live site has been verified this way since
+   3 December 2026; the older Domain properties belonged to an account that
+   was disabled on 30 November and are locked.
 2. Submit `https://<domain>/sitemap.xml`.
 3. In URL Inspection, press **Request indexing** for the home page and the
    most important pages. There is no API for this step.
-4. Send the sitemap's URLs to IndexNow. The app already serves the key file.
+4. IndexNow needs nothing from you: the deploy workflow sends the live
+   sitemap after every production deploy, so the deploy that set
+   `PRODUCTION_HOST` already did. Check its line in the run log, because the
+   step never fails the run. After a hand deploy, run
+   `node scripts/indexnow.mjs <app>` yourself.
+
+The full search standard, and what the SEO team does in these tools:
+[Search & AI](/standards/seo).
 
 ## 8. Tell people
 
@@ -151,6 +167,10 @@ minutes. Email is unaffected, because it no longer depends on either record.
 - **Deleting records that look unused.** The `google-site-verification` TXT,
   SPF, DKIM and DMARC all look like clutter, and each one is load-bearing
   ([the list](/architecture/domains-and-email#records-that-must-never-be-deleted)).
+- **Deleting or redirecting the Search Console file.** It looks like a stray
+  HTML file in `public/`, but Google fetches it again from time to time, and
+  when it is gone (or a redirect rule catches it) the account stops being a
+  verified owner of the property.
 - **cPanel's AutoSSL complaining afterwards.** It can no longer validate the
   root and `www`, because they no longer point at the Verpex host. That is
   expected. It still covers `mail.`, `webmail.` and the other names that do.

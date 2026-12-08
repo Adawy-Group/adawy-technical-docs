@@ -51,7 +51,9 @@ A function, a class instance or a Date-with-methods does not survive it.
   trap: a page can typecheck and still render the raw key path as text, because
   the type check validates against the whole message tree rather than against
   what actually reached the browser. It shipped once, drawing `Meta.siteName`
-  as a logo's alt text.
+  as a logo's alt text. In the platform, `createBrandLayout` from
+  `@adawy/brand-app` takes the same list as `clientMessages` (Pack sends two
+  namespaces), and leaving it out sends every message on every page.
 </Callout>
 
 ## Locale routing, wired the same way everywhere
@@ -125,6 +127,13 @@ override it — and a page telling search engines it is a different page is a
 serious, silent SEO defect. A page that forgets its canonical simply has none,
 which is recoverable. A page that inherits the wrong one is not.
 
+**A page whose title is written whole skips the template with
+`title: { absolute: … }`.** The group site does this for every page with a
+`metaTitle`, because the SEO team writes the full title in its sheet and it
+must show exactly as written, without the template's " · Adawy Group"
+(#471). The lengths and the rest of the search standard:
+[Search & AI](/standards/seo).
+
 The same discipline applies to the origin those URLs are built from: resolve it
 **once**, in one module, and never from `VERCEL_URL` — that is the
 per-deployment hostname, so a canonical built from it points at a URL that will
@@ -135,8 +144,9 @@ not exist next week.
 Every form in the client repos posts to a **POST route handler** under
 `app/api/`, which validates the body with the same zod schema the form used,
 and delivers through [the seam](/architecture/patterns#1-the-seam). The
-platform's forms (`group`, `software`, `studio`) are Server Actions instead,
-with the same zod schema on the server and delivery through `@adawy/mail`.
+platform's forms (`group`, `software`, `studio`, `pack`) are Server Actions
+instead, with the same zod schema on the server and delivery through
+`@adawy/mail`.
 Either way the server re-validates; the form's own validation is only UX.
 
 The full pattern, with the spam defences and the reason client and server share

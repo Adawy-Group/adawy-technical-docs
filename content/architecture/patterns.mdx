@@ -44,7 +44,7 @@ flowchart LR
 | `lib/motion/gsap.ts` (or `@adawy/motion`) | every repo with GSAP | Plugin registration order and the SSR guard |
 | `lib/site.ts` | every client repo | Which of three fallbacks resolved the public origin |
 | `@/i18n/navigation` | every next-intl repo; the platform's holding apps get it from `@adawy/brand-app` | The locale prefix on every URL |
-| `createRenderer` / `disposeRenderer` (`@adawy/gl`) | the platform's three WebGL apps | Renderer options, and freeing the context on dispose |
+| `createRenderer` / `disposeRenderer` (`@adawy/gl`) | the platform's four WebGL apps | Renderer options, and freeing the context on dispose |
 
 **Why, concretely.** Swapping a provider becomes one function body instead of a
 search across the codebase — but that is the small win. The large one is that
@@ -141,8 +141,7 @@ module, and read by everything.
 
 `apps/group`'s performance tier has two states, `full` and `lite`. It is
 **downgrade-only** and **session-sticky**, and lite sheds pixels — blur,
-backdrop-filters, an ambient-occlusion pass, some device pixel ratio — never
-choreography.
+backdrop-filters, some device pixel ratio — never choreography.
 
 **Why, concretely.** Three effects each inventing their own "is this a slow
 device" heuristic will disagree, and a page that flips between quality levels
@@ -154,7 +153,10 @@ lazily and can change once mid-session).
 
 **The generalization.** Any cross-cutting question with more than one asker —
 device capability, connection speed, reduced-motion, theme — belongs to one
-module. `jumeira` reaches the same conclusion from a different direction: its
+module. Across apps that module is a package: *is there a real GPU behind
+WebGL?* is answered by `@adawy/gl/capability` for the whole platform, because
+the pattern that spots a software renderer had been copied three times before
+it moved there. `jumeira` reaches the same conclusion from a different direction: its
 bandwidth probe is a **measurement**, deliberately not `navigator.connection`,
 because that API does not exist in Safari and its `effectiveType` reports `4g`
 from about 700 kbps up.
@@ -180,9 +182,11 @@ the department's most-applied pattern, and it has its own record:
 | GSAP is registered once | `gsap`/`lenis` imports banned outside the motion gateway |
 | Every URL carries its locale | `next/link` and `next/navigation`'s router APIs banned in app code |
 | Locale files agree | The message-parity gate |
-| The Arabic brand is عدوى, never أدوي | A spelling test, because *"nothing about writing a new Arabic string makes the wrong form look wrong — one dotless letter"* |
+| The Arabic brand is عدوي, never عدوى (which reads as "infection") or أدوي | A spelling test on the group's messages, because *"a wrong form is one dot or letter and reads fine in a diff"* |
 | A `tel:` matches its displayed number | A test, because *"`tel:` and `mailto:` are invisible to the eye but are what a tap actually dials"* |
 | A publishing switch is set in **both** places it must be | A test holding the two copies together |
+| A home title and description fit a search result | A length test in every platform app with a domain, because a 200-character description looks fine on the page and is cut mid-sentence in the results |
+| An app held from production is never deployed | The deploy workflow's hold step tests its own filter on every run and deploys nothing if it fails, because that filter is the only thing between a push and a live site that must not be replaced |
 
 **Why, concretely.** The department's own history is the argument: the
 accessibility findings on the old site were all things a checklist was supposed

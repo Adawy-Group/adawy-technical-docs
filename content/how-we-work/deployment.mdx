@@ -25,7 +25,16 @@ FTP uploads, no editing on production, no exceptions.
   12 October and 8 November 2026. Each time the platform's automatic deploys
   stop until the 1st (32 platform deploys were refused between 8 and
   10 November), so **expect to deploy the platform by hand in the second half
-  of any month** until the organisation pays for minutes.
+  of any month** until the organisation pays for minutes. After the 1 December
+  reset, pushes still deployed nothing until 5 December: the root format
+  check had failed on `main` since the mail package landed on 23 November,
+  and a failed `verify` skips `deploy`.
+
+  **Vercel's free plan also caps deployments at 100 a day.** A push that
+  touches a shared package deploys all 31 apps, and a busy day of pull-request
+  previews on top of that reaches the cap: on 7 December every deploy job of a
+  push run failed with `api-deployments-free-per-day`. Nothing is broken;
+  wait for the window to pass and redeploy the apps that missed out.
 </Callout>
 
 ## Environments
@@ -151,6 +160,17 @@ A deploy job would have checked the resolved project and posted the URL; by
 hand, nobody does unless you do. Open the production domain and confirm the change
 is there ([Definition of Done](/how-we-work/definition-of-done)).
 
+### Ping IndexNow (platform sites with a domain)
+
+```bash
+node scripts/indexnow.mjs <app>
+```
+
+The deploy job does this after every production deploy; by hand, you do. It
+sends the site's sitemap to IndexNow so Bing, and through it ChatGPT search
+and Copilot, see the change within hours instead of on their next crawl
+([Search & AI](/standards/seo#indexnow-and-bing)).
+
 </Steps>
 
 The handbook is the exception in the other direction: Vercel still deploys it
@@ -231,6 +251,15 @@ unmerged code to production.
   while production quietly stays on the previous build. The CLI's own default
   ignore list covers both, which is why this only bites once someone adds a
   `.vercelignore`.
+- **An app can be held back from production.** `HELD` in the platform's
+  `deploy.yml` lists apps whose production a push must not replace; the
+  `verify` job drops them from the deploy list and says so in the run
+  summary, and fails the run if the filter ever stops working. Pack sat
+  there until its launch on 6 December, while adawypack.com showed a
+  holding page that a deploy from `main` would have overwritten. The
+  list is empty today. Pull-request previews of a held app still deploy.
+- **IndexNow runs after each production deploy** of an app with a domain,
+  with `continue-on-error`, so a failed ping never fails a deploy.
 - **Each PR gets one previews comment**, rewritten in place rather than piling
   up, and each deploy is registered with GitHub so the PR carries a native
   "View deployment" link.

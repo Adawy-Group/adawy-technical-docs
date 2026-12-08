@@ -1,0 +1,274 @@
+---
+title: Search & AI (SEO, AEO, GEO)
+description: For the SEO and content teams. The search and AI-answer standard every Adawy site is built to, what each site has today, what is still missing, and how to get a change made.
+tags: ['Reference', 'SEO', 'For the SEO team']
+---
+
+# Search & AI
+
+This page is for the **SEO and content teams**. It says what the software
+department builds into every site for Google, Bing and the AI assistants, what
+each site has today, what is still missing, and how to ask for a change. The
+developer detail behind each point is linked, not repeated.
+
+The split of work is simple:
+
+- **Words are yours.** Titles, descriptions, page copy, FAQ answers and image
+  descriptions. *Why:* you know the searches and the audience; we should not
+  be guessing at keywords.
+- **Machinery is ours.** Sitemaps, `robots.txt`, canonicals, language links,
+  structured data, `llms.txt`, speed and the tags in a page's code. *Why:* a
+  mistake there is silent and site-wide (one wrong canonical can hide a whole
+  site from Google), so it goes through code review and tests.
+
+## The sites
+
+Every site we run, and where it stands for search. "Indexed" means the site
+asks to be in search results. A site that is not indexed is closed on purpose.
+
+| Site | Built on | Indexed | Structured data | `llms.txt` |
+| ---- | -------- | ------- | --------------- | ---------- |
+| adawygroup.com | Next.js (platform) | Yes | Organization, WebSite, founder | No |
+| adawypack.com | Next.js (platform) | Yes | Organization, WebSite, services and offers; WebPage and breadcrumbs on the quote, compare and editor pages | Yes |
+| adawystudio.com | Next.js (platform) | Yes | Organization, WebSite | Yes |
+| adawyprint.com, adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
+| adawybusinessdevelopment.com | Next.js (platform) | Yes | Organization | No |
+| Adawy Software | Next.js (platform) | No: adawysoftware.com still shows a parking page | Organization, WebSite | Yes |
+| 23 brand holding pages (AI, Farm, HR, Radio and the rest) | Next.js (platform) | No: no domain yet | None yet | No |
+| jumeiracatering.com | Next.js (client) | Yes | LocalBusiness, WebSite, services, FAQ | Yes |
+| zadalhkoul.com | Next.js (client) | Yes | Organization, WebSite, products | Yes |
+| icoffeeegypt.com | Shopify (client) | Yes | Basic | Yes |
+| aladawypack.com | WordPress (client) | Yes | Organization, WebSite | No |
+| aladawyshop.com | WordPress + WooCommerce (client) | Yes | Store, WebSite with site search | No |
+| Baron Menu, and the three link pages | Static page; Next.js | No: Vercel addresses only | None yet | No |
+
+**Why the holding pages are closed.** A site on a temporary Vercel address
+that gets indexed builds its ranking under the wrong address, and then
+competes with its own real domain when that arrives. Each one opens to search
+once its domain points at it and the site is told its address (one setting
+in its code): indexing, the canonical address and the sitemap then switch on
+together ([how](/guides/move-a-domain-to-vercel)).
+
+The repository pages ([the map](/repositories)) have the full story of each
+site.
+
+## The standard every page meets
+
+These hold on every indexed page of every site the department builds. Most of
+them are checked by tests, so a page that breaks one fails its build instead
+of going live.
+
+### Titles and descriptions
+
+| Language | Title | Description |
+| -------- | ----- | ----------- |
+| English, French | 50 to 60 characters | 140 to 160 characters |
+| Arabic | 40 to 65 characters | 120 to 165 characters |
+
+*Why these numbers:* Google shows roughly the first 60 characters of a title
+and 155 to 160 of a description (it cuts by width, not by count). Shorter than the floor usually
+means a title that says nothing. Arabic gets a wider band because it is
+denser: a Latin count would force padding into the sentence.
+
+- **The home page's title and description fail the build if they leave the
+  band**, on every platform site with a domain. *Why:* four live sites had
+  descriptions of 200+ characters that Google was cutting mid-sentence; a test
+  stops that from coming back.
+- **adawygroup.com uses your sheet exactly.** Its titles and descriptions
+  come from the "Implementation" tab of the SEO team's sheet, copied by script
+  and compared byte for byte, in Arabic, English and French. Its test band is
+  a little looser (titles from 30 characters, descriptions from 130, the home
+  description up to 170) because the sheet is your decision; the test only
+  stops an accidental cut or an empty field. A title from the sheet shows
+  exactly as written, with no " · Adawy Group" added.
+- **The home description names the brand.** *Why:* an AI assistant often
+  quotes the description as the answer to "what is X", and without the name
+  the quote is anonymous.
+
+### Every page
+
+- **One `h1`, and every image has a description (`alt`).** *Why:* the `h1` is
+  the strongest signal of what the page is about, and image search and screen
+  readers both read the `alt` text.
+- **A canonical link to itself, on the real domain.** *Why:* it tells Google
+  which address is the page when the same page is reachable more than one
+  way. A canonical pointing at a test address would hide the page.
+- **Language links (`hreflang`) for every language, plus `x-default`.** The
+  platform sites publish `/en` and `/ar` (adawygroup.com also `/fr`).
+  Jumeira's Arabic is marked as Libyan Arabic (`ar-LY`), because that is its
+  market. *Why:* without them Google may show an Arabic searcher the English
+  page, or treat the two as duplicates. More on languages:
+  [i18n & RTL](/standards/i18n-rtl).
+- **A share card:** title, description and image for WhatsApp, Facebook and
+  LinkedIn (Open Graph). *Why:* a shared link with no picture gets far fewer
+  taps.
+- **Structured data (JSON-LD)** describing the organisation on every indexed
+  platform site, and more where the page has it to give (services, products,
+  FAQ, breadcrumbs). *Why:* it is how search engines and assistants learn the
+  facts (name, address, what the company does) without reading the design.
+
+### Sitemaps
+
+Every indexed site serves `/sitemap.xml` with every page in every language,
+each listing its language versions and `x-default`. The platform sitemaps
+carry **no "last modified" date**. *Why:* the only date available was the
+build time, which changes on every deploy whether the page changed or not, and
+a date that is always "today" teaches Google to ignore it.
+
+### Speed
+
+Speed is a ranking signal and, more to the point, a phone visitor in Egypt
+leaves a slow page. The rule for the platform is **Lighthouse mobile 90 or
+above**, and 94 is the target at launch
+([the numbers](/guides/performance-checklist)).
+
+- On phones, the group and Pack sites skip their opening animation and show
+  the headline in the first paint.
+- **Google Tag Manager and the Meta pixel start 8 seconds after the page has
+  loaded** on adawygroup.com. *Why:* with them earlier, PageSpeed counted
+  their work against the page and the mobile score stayed in the 70s. The
+  cost, agreed on 7 December 2026: a visit that leaves within the first
+  seconds is not counted by Google Analytics or Meta. Search Console's
+  numbers are not affected.
+
+### Only the real site is ever indexed
+
+Test builds, previews and Vercel addresses send `noindex` and are not in any
+sitemap; only the production site on its own domain says `index`. *Why:* a
+preview that gets indexed is a duplicate of the real site under an address
+that will disappear.
+
+## AI search (AEO and GEO)
+
+AI assistants answer questions by reading sites in two ways: crawlers that
+fetch pages to **answer** a question right now (and cite the source), and
+crawlers that collect pages to **train** a model. We welcome the first and
+refuse the second on the platform sites.
+
+| Kind | Crawlers | Our sites |
+| ---- | -------- | --------- |
+| Search | Googlebot, Bingbot, Applebot | Allowed |
+| Answers (cite us in a live answer) | OAI-SearchBot and ChatGPT-User (ChatGPT), PerplexityBot, Claude-SearchBot and Claude-User, Google-Extended (Gemini) | Allowed |
+| Training | GPTBot, ClaudeBot, CCBot, Applebot-Extended | Blocked |
+
+*Why:* being quoted and linked in an answer brings people to the site; being
+used as free training data brings nothing back. Each platform site's
+`robots.txt` also states
+this as a **Content Signal** (`search=yes, ai-input=yes, ai-train=no`), the
+machine-readable form of the same choice.
+
+- **Google-Extended is allowed since 6 December 2026.** Google uses that one
+  name for both Gemini's training and Gemini's live answers, so blocking it
+  also kept every site out of Gemini's answers. The trade-off is that Gemini
+  may also train on the sites. Google Search and AI Overviews never depended
+  on it.
+- **Exceptions:** adawybusinessdevelopment.com's `robots.txt` starts with a
+  longer block list that Cloudflare adds in front of ours (its DNS runs
+  through Cloudflare), and that list still blocks Google-Extended. It is a
+  Cloudflare setting, not code (it is on the list below). The client
+  sites (Jumeira, Zad Al-Hkoul, the WordPress and Shopify sites) allow every
+  crawler, training included, because the clients have not asked for
+  anything else.
+
+### `llms.txt`
+
+A plain-text summary of the site at `/llms.txt`, written for AI tools: what
+the company is, its pages in both languages, and the facts worth quoting
+(Pack's includes its guide's facts and projects). Pack, Studio, Software,
+Jumeira, Zad Al-Hkoul and ICOFFEE serve one. *Why we keep it modest:* it costs
+little and some assistants read it, but no major search engine has promised
+to use it, so it is a bonus and never a substitute for the page itself.
+
+### IndexNow and Bing
+
+Every production deploy of a platform site with a domain sends its sitemap
+to **IndexNow** (after a hand deploy we send it ourselves),
+which tells Bing (and the other engines that share it) that pages changed.
+*Why it matters for AI:* ChatGPT search and Microsoft Copilot lean on Bing's
+index, so this is the fastest way to get a change in front of them. The
+sites are also in **Bing Webmaster Tools**, imported from Search Console, and
+its AI Performance report shows when Copilot cites a page.
+
+## Your tools
+
+| Tool | What you have | Notes |
+| ---- | ------------- | ----- |
+| Google Search Console | Your account is added to each site's property | Since 3 December 2026 each platform site with a domain, Jumeira and Zad Al-Hkoul is a URL-prefix property (`https://<domain>/`), proved by a file at the site root. The older properties were owned by a department account that was disabled on 30 November and are locked. Details: [Domains & Email](/architecture/domains-and-email) |
+| Bing Webmaster Tools | Every Search Console site, imported | Includes the AI Performance report |
+| Google Tag Manager | Your container is the only one on adawygroup.com | The other sites carry no Tag Manager. See "Adding a tag" below |
+| Content dashboard | An editor account, Search & AI tab and Overview charts | Practice mode: edits go to a practice copy, not the live sites, until it goes live ([the dashboard](/repositories/adawy-dashboard)) |
+| PostHog | Visits and events on the group, Studio and Software sites | Ask the Head of Technology for a dashboard link |
+
+The dashboard's **Search & AI** tab runs the checks on this page against any
+site: the length bands while you type, and a live scan of the home page,
+`robots.txt`, `llms.txt` and the sitemap. Each finding says whether it is
+yours to fix (content) or ours (code).
+
+## Getting a change made
+
+```mermaid
+flowchart LR
+  A["You<br/>sheet or request"] --> B["Software team<br/>branch + PR"]
+  B --> C["Tests<br/>lengths, one h1, links"]
+  C --> D["Production deploy"]
+  D --> E["IndexNow ping<br/>Bing, Copilot, ChatGPT"]
+  D --> F["Google<br/>via the sitemap"]
+```
+
+- **Words** (titles, descriptions, copy, FAQ, alt text): put them in the
+  sheet's Implementation tab with the page and the language, and tell the
+  Head of Technology which rows are new. They go in exactly as written. If a
+  line is outside its band, we come back to you rather than trimming it
+  ourselves. *Why:* your wording is the decision; we only check it fits.
+  Once the dashboard goes live, you edit the words there yourselves.
+- **Anything in code** (a redirect, structured data, `robots.txt`, a new
+  page, a canonical): ask in the [requests channel](/how-we-work/communication)
+  with the page address, what is wrong, and the evidence (Search Console's URL
+  Inspection, a PageSpeed report, the dashboard's finding). *Why:* a request
+  with the evidence attached is a one-step fix; without it, we first have to
+  reproduce what you saw.
+- **Adding a tag to Tag Manager:** you can publish tags in your container
+  yourselves, but tell us before a tag that loads from a new company's
+  servers. *Why:* adawygroup.com only lets scripts in from addresses it lists
+  (Google's tag, analytics and ads hosts, and Meta's), and a tag from
+  anywhere else is refused silently: it looks published but never fires.
+- **Domains and DNS** go through the Head of Technology. Several domains are
+  held by people outside the department, and a wrong record can take a site
+  or its email down ([Domains & Email](/architecture/domains-and-email)).
+
+## Still to do
+
+The software team's list from the dashboard's scan of 7 December 2026, in
+rough order of value:
+
+1. **Domains for the 23 brand holding pages and for Adawy Software.** Until a
+   site has its domain it stays out of search on purpose.
+2. **Organization structured data** on those sites, the three link pages and
+   Baron Menu, and **WebSite** structured data on every platform site that
+   lacks it.
+3. **`llms.txt`** on every site that lacks one, adawygroup.com first.
+4. **adawybusinessdevelopment.com stops blocking Google-Extended**, so Gemini
+   can quote it like the other sites. This is Cloudflare's managed
+   `robots.txt` setting, in a Cloudflare account held outside the
+   department, so it waits on whoever holds that account.
+5. **Baron Menu basics:** a share image, `robots.txt`, a sitemap, a canonical
+   and language links.
+6. **Titles and descriptions on the holding pages.** Most still carry short
+   default copy; yours to write once each site has a domain.
+
+When an item ships, this page and the dashboard's scan change with it.
+
+## Terms as we use them
+
+| Term | Meaning here |
+| ---- | ------------ |
+| SEO | Being found and chosen in Google and Bing results |
+| AEO | Answer-engine optimisation: being the quoted answer in AI Overviews, ChatGPT, Perplexity, Gemini or Copilot |
+| GEO | Generative-engine optimisation; we use it as another name for AEO |
+| Canonical | The one address a page declares as its real address |
+| `hreflang` | The tags that link a page's language versions to each other |
+| `x-default` | The version for a searcher whose language we don't publish |
+| JSON-LD | Structured data: facts about the page in a form machines read |
+| `llms.txt` | A plain-text guide to the site for AI tools |
+| IndexNow | A ping that tells Bing and others a page changed |
+| Content Signal | A line in `robots.txt` saying what AI may do with the site |

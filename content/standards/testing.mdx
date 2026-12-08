@@ -32,7 +32,7 @@ intended change and passes on real regressions.
 
 <Callout type="info">
   **Which repos actually run tests**, because the answer is not "all of them":
-  `adawy-platform` (165 test files), `jumeira` (46 — 32 node, 14 jsdom),
+  `adawy-platform` (about 320 test files), `jumeira` (46 — 32 node, 14 jsdom),
   `adawy-group-links` and `aladawy-links` (5 each),
   `aladawy-shop` (parity plus the quote-request schema) and `aladawy-pack`
   (a parity test), and [`zad-alhkoul`](/repositories/zad-alhkoul) (126 — a
@@ -54,6 +54,9 @@ intended change and passes on real regressions.
 - Domain rules — quote line identity, price band handling, minimums and steps
 - Boundary parsing — every zod schema, with the inputs that should fail
 - Locale handling — key parity, direction, formatting
+- Copy that is wrong without looking wrong: the Arabic brand spelling, and
+  the length of a home page's title and description, which a search result
+  cuts ([Search & AI](/standards/seo))
 - Anything with an edge case somebody had to think about
 
 **What does not:**
@@ -110,7 +113,9 @@ Plus two the platform runs that are easy to forget:
 **`format:check`** is separate from `turbo lint`. Per-package lint scripts only
 reach `.ts`/`.tsx`; README and CSS files drift too, so Prettier runs at the
 root. A green `turbo lint` locally does not mean CI passes — run
-`pnpm format:check` before pushing.
+`pnpm format:check` before pushing. In the platform a red format check also
+skips the deploy: one test file failed it on `main` for nearly two weeks
+(23 November to 5 December 2026), and no push deployed in that time.
 
 **The accessibility gate.** CI serves the production build and runs axe-core
 across **every route**, asserting **zero WCAG A/AA violations**. A11y is not a
