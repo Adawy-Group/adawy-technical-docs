@@ -17,7 +17,7 @@ single live website**.
 No build · no CI · no Vercel project · created **27 September 2026**
 
 <Stats>
-  <Stat value="11" label="site folders" hint="one per editable site" />
+  <Stat value="36" label="site folders" hint="one per editable site" />
   <Stat value="0" label="deployments" hint="nothing reads this repo but the dashboard" />
 </Stats>
 
@@ -44,14 +44,12 @@ their *site-relative* paths — the part below the site's root in its real repo.
 ```text
 README.md
 adawy-group/          messages/ (ar, en, fr) · public/about · public/partners
-adawy-bizdev/         messages/
-adawy-marketing/      messages/
-adawy-pack/           messages/
-adawy-print/          messages/
 adawy-studio/         messages/ · public/work/<project>/
-adawy-supplies/       messages/
+adawy-software/       messages/ · public/team · public/work/<project>/
+adawy-<brand>/        messages/   (the other 28 brand apps, bizdev to tv)
 adawy-group-links/    messages/
 aladawy-links/        messages/
+aladawy-shop-links/   messages/
 jumeira/              messages/ · public/{clients,numbers,why,work}
 zad-alhkoul/          src/messages/
 ```
@@ -64,28 +62,31 @@ function, `sandboxTarget` in the dashboard's `lib/store/github.ts`, which sets
 the repo root to the site id and the branch to `main`.
 
 Only what the dashboard may touch is copied: locale files and the folders in
-each site's `imageDirs` allow-list. The two WordPress sites have no folder,
-because the dashboard does not edit them, and neither does
-[`aladawy-shop-links`](/repositories/aladawy-shop-links), because the dashboard
-has no entry for it yet.
+each site's `imageDirs` allow-list. **There is a folder for every site the
+dashboard can edit**, so every live site except the four it only checks: the
+two WordPress sites, the ICOFFEE Shopify store and Baron Menu, which the
+dashboard does not edit.
 
 ## History
 
 ```mermaid
 flowchart LR
     SEED["seed commit<br/>copied from each site's main"] --> P1["content(jumeira): …<br/>adawy-content[bot]"]
-    P1 --> P2["content(site): …"]
-    P2 --> U["content(site): undo …"]
+    P1 --> U["content(site): undo …"]
+    U --> R["seed: refresh<br/>by hand, through a PR"]
+    R --> P2["content(site): …"]
 ```
 
 - **The first commit is the seed**, copied from each site's `main`
   branch on 27 September 2026. The dashboard repo has no script that writes
   this repository — `pnpm seed:sandbox` fills the *local* `.sandbox/` only.
-- **Every later commit comes from the dashboard**, authored by the Adawy
+- **Practice publishes come from the dashboard**, authored by the Adawy
   Content GitHub App (`adawy-content[bot]`), with the subject
   `content(<site id>): <what changed>` and an `Edited-by:` trailer naming the
   person. The dashboard's History tab shows only commits with that prefix, so
-  the seed never appears there.
+  the seed and the refreshes never appear there.
+- **Refreshes are commits by a developer** whose subject starts with `seed:`,
+  merged through a pull request ([Refreshing it](#refreshing-it)).
 
 <Callout type="info">
   **The trailers name real team members**, which is one reason this repository
@@ -94,20 +95,28 @@ flowchart LR
 
 ## Refreshing it
 
-The copy drifts from the real sites as developers change them, and that is
-fine for practice. It has already drifted: the seed predates, for example,
-the footer-credit strings Jumeira and Zad Al-Hkoul gained on 28 September,
-the Zad Al-Hkoul writer's v2 copy, and the per-language profile path
-(`Links.profile.href`) `adawy-group-links` gained on 28 October, so the
-practice files lack keys the live sites have. To bring it back in line, copy each site's locale files
-and allow-listed image folders from its `main` into the matching folder here
-and commit. Two rules make that safe:
+**Every folder was refreshed from its site's `main` on 7 December 2026**, the
+day the 25 new site folders were added, and that refresh replaced the earlier
+practice edits. **It drifts again whenever a site's `main` changes, and will
+until go-live**: the Adawy Group meta titles and descriptions changed on the
+platform's `main` hours after that refresh, so the group folder needed a second
+one on 8 December. Drift matters more than it did, *because the dashboard's
+[Search & AI](/repositories/adawy-dashboard#search--ai) content checks read the
+text here, not the live site*: a stale folder reports problems the live site
+has already fixed, and shows editors old copy to start from.
+
+To bring it back in line, copy each site's locale files and allow-listed image
+folders from its `main` into the matching folder here, byte for byte, and
+merge that through a pull request. Three rules make that safe:
 
 - **Do not start the commit subject with `content(`.** That prefix is how the
   dashboard recognises its own publishes; a refresh that uses it would show up
   in History with an **Undo** button that "undoes" the refresh.
 - **Keep the folder names as site ids.** Renaming a folder to the repo name
   makes the dashboard see an empty site.
+- **Merge a new site's folder before the dashboard that lists it is
+  deployed.** In practice mode the dashboard reads that folder, and a site
+  without one fails to open.
 
 There is no need to preserve practice publishes — nothing depends on them.
 

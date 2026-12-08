@@ -25,7 +25,7 @@ A brand can be on the platform in two places, and they are added separately:
 | | Its own app | Its group brand page |
 | --- | --- | --- |
 | Where | `apps/<brand>`, on the brand's own domain | `/ecosystem/<brand>` on adawygroup.com |
-| What it is today | A holding page (thirty-one apps, twenty-eight of them holding pages) | One of thirteen company pages, each with its own 3D take |
+| What it is today | A holding page (thirty-one apps, twenty-seven of them holding pages) | One of thirteen company pages, each with its own 3D take |
 | Built from | `createHoldingPage` from `@adawy/brand-app`, on `@adawy/site` | One entry in `BRAND_PAGES` in `apps/group` |
 | Adding one | [Steps 1–4](#the-workflow) | [Step 5](#the-workflow) |
 
@@ -96,7 +96,7 @@ custom sections, or bespoke motion?**
    the package renders the holding page and builds its locale-aware `Link`
    from the app's routing, so a fix to either ships to every brand at once.
    For a full site, copy the structurally closest app instead (creative →
-   `apps/studio`). Either way the app should contain only routes, content and
+   `apps/studio`, products and quotes → `apps/pack`). Either way the app should contain only routes, content and
    token values — everything else comes from `@adawy/*` packages
    ([keep apps thin](/standards/project-structure)).
    `packages/brand-app/README.md` lists exactly what an app still owns.
@@ -113,7 +113,9 @@ custom sections, or bespoke motion?**
    - `scripts/lockup.svg` is the full lockup for the share card. Then
      `pnpm --filter=<brand> icons:bake` writes the icons, `favicon.ico` and
      the Open Graph card, which are committed.
-   - Include the EN + AR names; the Arabic name follows the group's spelling.
+   - Include the EN + AR names; the Arabic name follows the group's spelling,
+     عدوي with a final ي, because عدوى reads as "infection"
+     ([i18n & RTL](/standards/i18n-rtl#the-traps-that-only-appear-in-arabic)).
 3. **Wiring:** three lists know every app, and missing one fails quietly:
    - **`.github/workflows/deploy.yml`**: one line in the `apps` map, plus a
      `VERCEL_PROJECT_ID_<BRAND>` secret. Without the secret the deploy is
@@ -124,12 +126,20 @@ custom sections, or bespoke motion?**
    - **`@adawy/analytics`**: the brand's key in the `Brand` union (the same
      key the layout's `brand` takes), and `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`
      on the project for Production only.
+
+   If the brand's domain already serves something a deploy must not replace
+   (a holding page while the new site is built), also add the app to `HELD`
+   in `deploy.yml`. It is then verified and previewed but never shipped to
+   production, and launching is deleting its name. Pack launched that way.
 4. **Domain:** set `PRODUCTION_HOST` in `lib/site/production-host.ts`. Until
    it names a host, every deployment is `noindex` and the holding page emits
    no Organization JSON-LD, which is right for a placeholder on a platform
    hostname: structured data naming a preview origin as the brand's site is
    worse than none. Once the production deployment serves that host, both
-   turn on together. Then add the domain to the Vercel
+   turn on together. Copy the IndexNow key file and the Search Console
+   ownership file from any live app's `public/` into the new app's: they are
+   the same on every site, and without them the deploy's IndexNow step skips
+   the app and Google cannot verify it. Then add the domain to the Vercel
    project and verify the production deployment serves the new brand before
    announcing anything. A group domain's DNS and email live on the Verpex
    host, so the website moves in two phases, email first:
@@ -153,7 +163,9 @@ custom sections, or bespoke motion?**
    can't be met with tokens, it goes through the Head of Technology as an explicitly scoped
    exception — and if the new section is genuinely reusable, it's built in
    `@adawy/ui`, not in the app.
-7. **Quality gate before launch:** Lighthouse mobile ≥ 90, WCAG 2.1 AA pass
+7. **Quality gate before launch:** Lighthouse mobile ≥ 90
+   (`node scripts/lighthouse.mjs <brand>` before, PageSpeed on the domain
+   after), WCAG 2.1 AA pass
    (CI enforces zero axe violations on the group site; check a brand app by
    hand), RTL verified on a real phone, metadata/OG/structured data set
    (`@adawy/site` plus the app's own `lib/`), analytics live, footer "part of
@@ -166,8 +178,16 @@ custom sections, or bespoke motion?**
    - The project's `*.vercel.app` redirects to the domain.
    - The brand's `site` is set in the group's `BRAND_PAGES` (if it has a
      group page), so adawygroup.com links to it.
-   - A Search Console Domain property is verified and the sitemap submitted.
-   - IndexNow has been sent the URLs.
+   - The home title and description fit their bands: add
+     `messages/seo.test.ts` with `createSeoCopyTest`, copied from any app with
+     a domain, so the build holds them there.
+   - A Search Console URL-prefix property for `https://<domain>/` is verified
+     by the ownership file and the sitemap submitted
+     ([how](/guides/move-a-domain-to-vercel#7-tell-the-search-engines)).
+   - The production deploy's IndexNow step reports the URLs as submitted (run
+     `node scripts/indexnow.mjs <brand>` yourself after a hand deploy).
+
+   What each of these is for: [Search & AI](/standards/seo).
 
 ## Pitfalls
 

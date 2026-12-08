@@ -636,6 +636,16 @@ is the primary; `www.jumeiracatering.com` and the old pre-launch alias
 unproxied (the README lists them). The domain was verified in Google Search Console and
 the sitemap submitted on 2026-10-19.
 
+**Search Console now verifies the site through a file in `public/`.** The
+Google account that owned the domain property was disabled on 30 November
+2026, so since 3 December (#103) the site is a URL-prefix property verified by
+an HTML ownership file served from the site root. Google fetches it again from
+time to time, so **deleting or renaming it un-verifies the property**. It is
+served as-is because the proxy matcher skips any path with a dot in it
+(`proxy.ts`); keep that exclusion, or the locale proxy redirects the file to a
+locale path that does not exist. The account change itself is in
+[Domains, DNS & Email](/architecture/domains-and-email).
+
 The header is sent on every response either way. Before publishing it is
 `noindex, nofollow`, belt and braces with the meta tag, because a header
 cannot be missed by a crawler that never parses the document. Once published

@@ -70,7 +70,13 @@ response to that is people ignoring the check.
 
 - [ ] **Images** through `next/image` — WebP/AVIF, responsive `sizes`,
       explicit width/height (no layout shift). No `-scaled.jpeg` uploads, ever
-      again.
+      again. The image in the first screen takes `preload`; `priority` is
+      deprecated since Next 16.5.
+- [ ] **Nothing covers the headline on a phone.** A splash, a preloader or a
+      reveal that hides the first screen's copy moves the largest paint to the
+      moment it leaves. The group and Pack sites skip theirs on phones for
+      exactly that reason: the group home's mobile score sat at 54–62 in
+      PageSpeed, and a phone waited 9 to 14 seconds to read it.
 - [ ] **Video** used decoratively: ≤1080p (720p is fine for a background
       loop), poster frame, `preload="none"`, starts after paint, respects
       `prefers-reduced-motion`. Long term: video CDN (Cloudflare Stream/Mux),
@@ -83,7 +89,14 @@ response to that is people ignoring the check.
 - [ ] **Fonts** — self-hosted via `next/font`, subsetted; Arabic and Latin
       loaded only where used.
 - [ ] **Third-party scripts** — every one is a performance tax; each needs a
-      reason, and analytics loads after interaction/idle.
+      reason, and analytics loads after interaction/idle. On adawygroup.com
+      Tag Manager and the Meta Pixel start on the first idle moment eight
+      seconds after `load`: at three seconds they still landed inside
+      PageSpeed's trace, about half a second of blocking time.
+- [ ] **A module imported for one answer brings its whole graph.** Pack's AR
+      panel imported its WebXR module only to ask whether AR is supported,
+      and that put three.js on every product page. Ask the browser directly,
+      or split the question into its own small file.
 
 ### Lazy loading is read against the parse-time layout
 
@@ -119,6 +132,11 @@ Two things follow:
       in the PR.
 - [ ] Lighthouse (mobile, throttled) on the preview URL, against
       [the numbers above](#the-numbers-and-which-one-blocks-a-merge).
+- [ ] **In the platform, `node scripts/lighthouse.mjs <app>`.** It builds
+      and serves the app and scores every route template twice: on a
+      software GL renderer, which is what PageSpeed sees, and on a real GPU,
+      which is what a visitor sees. A 3D page can pass one and fail the
+      other. It fails under 90 on mobile and 95 on desktop.
 - [ ] Core Web Vitals within the thresholds above.
 - [ ] **Measure media with the network panel, not Resource Timing.**
       `performance.getEntriesByType` does not surface media range requests, so
@@ -133,5 +151,10 @@ Two things follow:
 
 - [ ] Watch Vercel Analytics / PageSpeed for the affected routes — the score
       moving is the proof, not the technique.
+- [ ] **Score the deployed page with PageSpeed itself**
+      (`node scripts/pagespeed.mjs <url>` in the platform), not only a local
+      run. PageSpeed's machine is slower than a laptop and reads lower: the
+      group home scored 90+ locally while PageSpeed gave it 54–62, and
+      PageSpeed is the number the SEO team reads.
 - [ ] A performance regression on a shared component is a platform incident,
       not a brand bug: it just shipped to every site at once.

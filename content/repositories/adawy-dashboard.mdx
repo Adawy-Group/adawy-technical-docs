@@ -1,6 +1,6 @@
 ---
 title: adawy-dashboard
-description: The content dashboard at admin.adawygroup.com — where the team edits each site's text and swaps its images without a developer, how a publish becomes one git commit, the three content stores, invite-only login, and what is left before it writes to the real sites.
+description: The content dashboard at admin.adawygroup.com — where the team edits each site's text and swaps its images without a developer, checks every site for search and AI readiness, and sees the group on one Overview board; how a publish becomes one git commit, the three content stores, invite-only login, and what is left before it writes to the real sites.
 tags: ['Internal', 'Next.js 16', 'Practice mode', 'Better Auth']
 ---
 
@@ -9,7 +9,10 @@ tags: ['Internal', 'Next.js 16', 'Practice mode', 'Better Auth']
 **The content dashboard.** One place where anyone on the team with a login
 picks a website, changes its wording or replaces a photo, presses
 **Publish**, and — once it is wired to the real repositories — the live site
-rebuilds by itself. No developer in the loop for a changed headline.
+rebuilds by itself. No developer in the loop for a changed headline. The
+same place checks how every site reads to search engines and AI assistants
+([Search & AI](#search--ai)) and sums the group up on one
+[Overview](#overview) page.
 
 <Badge tone="internal">Internal</Badge> <Badge tone="building">Practice mode</Badge>
 Private · standalone Next.js 16.4 app · Node 24 · `pnpm@12.16.1` · Vercel project
@@ -18,7 +21,7 @@ Private · standalone Next.js 16.4 app · Node 24 · `pnpm@12.16.1` · Vercel pr
 · **deployed by hand**
 
 <Stats>
-  <Stat value="13" label="site cards" hint="11 editable · 2 WordPress links" />
+  <Stat value="40" label="site cards" hint="36 editable · 4 live checks only" />
   <Stat value="3" label="content stores" hint="local · github-sandbox · github" />
   <Stat value="2" label="roles" hint="Admin · Content creator" />
   <Stat value="0" label="CI workflows" hint="checks run by hand before a deploy" />
@@ -40,8 +43,11 @@ within ~2 minutes, with a way to undo it.*
 
 **In scope:** the text of every site whose wording lives in
 `messages/<locale>.json`, replacing images in a hand-picked list of folders
-per site, publish, history and undo, and user management. The dashboard's own
-interface is Arabic by default with English beside it, fully RTL.
+per site, publish, history and undo, user management, and the
+[Search & AI](#search--ai) checks. The dashboard's own interface is Arabic by
+default with English beside it, fully RTL, and every page fits a phone: rows of
+tabs scroll sideways instead of widening the page, and on a phone an admin's
+**Users** link moves into the avatar menu so the header links fit on one line.
 
 **Deliberately out of scope for version 1:** adding, removing or reordering
 items (links, FAQ entries, menu items), anything about layout, colour or
@@ -58,47 +64,63 @@ database holds logins.
 
 **It is department tooling, which is why it is filed as Internal.** It edits
 Group brand sites *and* client sites (Jumeira, Zad Al-Hkoul, the Aladawy Pack
-link page), so it belongs to neither world. It writes only locale files and
+and Aladawy Shop link pages), so it belongs to neither world. It writes only locale files and
 images into a client repo and adds nothing else to it — no package, no config
 — so the hand-over promise of [ADR-010](/architecture/adrs) still holds.
 
 ## The sites it knows
 
-`lib/sites.ts` is the registry; **adding a site is adding an entry**. Each
-editable entry names its repo, its `root` inside that repo (`""` for a
-single-site repo, `apps/<name>` inside
+`lib/sites.ts` is the registry, and it lists **every live site of the group**;
+**adding a site is adding an entry**, mostly through its `platform()` and
+`single()` helpers. Each editable entry names its repo, its `root` inside that
+repo (`""` for a single-site repo, `apps/<name>` inside
 [`adawy-platform`](/repositories/adawy-platform)), its `messagesDir`, and its
-`imageDirs` allow-list.
+`imageDirs` allow-list. While the dashboard is in practice mode a new site also
+needs its folder in
+[`adawy-content-sandbox`](/repositories/adawy-content-sandbox), merged before
+the dashboard is deployed, or its editor fails to open.
+
+The Sites page shows the cards in three groups (Adawy Group, Clients, Link
+pages) with a search box. Each card shows the last publish, a strip of live
+checks, and buttons for **Edit** (or the site's own admin) and **Search & AI**.
 
 | Site | Repo · root | Text | Swappable images |
 | ---- | ----------- | ---- | ---------------- |
-| Jumeira | [`jumeira`](/repositories/jumeira) | `messages/` | `public/why`, `work`, `clients`, `numbers` |
 | Adawy Group | `adawy-platform` · `apps/group` | `messages/` (ar, en, fr) | `public/about`, `public/partners` |
 | Adawy Studio | `adawy-platform` · `apps/studio` | `messages/` | `public/work` |
-| Business Development, Marketing Solutions, Pack, Print, Supplies | `adawy-platform` · `apps/<name>` | `messages/` | none yet |
+| Adawy Software | `adawy-platform` · `apps/software` | `messages/` | `public/team`, `public/work` |
+| Every other brand app (Business Development, Marketing Solutions, Pack, Print, Supplies, and the ones without their own domain yet) | `adawy-platform` · `apps/<name>` | `messages/` | none yet |
+| Jumeira | [`jumeira`](/repositories/jumeira) | `messages/` | `public/why`, `work`, `clients`, `numbers` |
 | Zad Alhkoul | [`zad-alhkoul`](/repositories/zad-alhkoul) | `src/messages/` | none yet |
 | Adawy Group Links | [`adawy-group-links`](/repositories/adawy-group-links) | `messages/` | none |
 | Aladawy Pack Links | [`aladawy-links`](/repositories/aladawy-links) | `messages/` | none |
-| Aladawy Shop | WordPress | — | card opens its `wp-admin` |
-| Aladawy Pack | WordPress | — | card opens its `wp-admin` |
+| Aladawy Shop Links | [`aladawy-shop-links`](/repositories/aladawy-shop-links) | `messages/` | none |
+| Aladawy Shop, Aladawy Pack | WordPress | none | card opens its `wp-admin`; live checks only |
+| ICOFFEE | Shopify | none | card opens the Shopify admin; live checks only |
+| Baron Menu | code | none | no editor; live checks only |
 
-**[`aladawy-shop-links`](/repositories/aladawy-shop-links) is not in the
-registry**: it was created after the dashboard, and nobody has added its entry
-or a sandbox folder for it. Its text is edited in code until someone does.
+**Brand apps without their own domain yet are listed on their Vercel address**
+with a **Preview address** badge, because that is where they are live today and
+the live checks need a real address to fetch. Those addresses are `noindex` and
+closed to crawlers on purpose, so the checks warn about it rather than fail it.
 
 **The film-frame folders are left out on purpose** (`jumeira/public/hero`,
-`zad-alhkoul/public/hero`): swapping one frame of a scrubbed sequence would
-put a single foreign image in the middle of a film.
+`zad-alhkoul/public/hero`, `pack/public/solutions`): swapping one frame of a
+scrubbed sequence would put a single foreign image in the middle of a film.
 
 **Locales are discovered from the files present**, never hard-coded — Arabic
 first, English second, anything else alphabetically — because Adawy Group has
 a French file and the others do not, and a hard-coded list would either hide
 it or invent empty ones.
 
-**The two WordPress sites are link cards**, not editors: they already have
-`wp-admin`, and a second way to edit the same content would make two sources
-of truth. See [`aladawy-shop`](/repositories/aladawy-shop) and
-[`aladawy-pack`](/repositories/aladawy-pack).
+**The four sites it cannot edit get a card, not an editor.** The two
+WordPress sites and the Shopify store already have their own admin, and a
+second way to edit the same content would make two sources of truth; Baron
+Menu's text lives in code (`data/menu.js`), so the software team edits it. They
+still get the live half of [Search & AI](#search--ai). See
+[`aladawy-shop-wp`](/repositories/aladawy-shop-wp),
+[`aladawy-pack-wp`](/repositories/aladawy-pack-wp),
+[`icoffee`](/repositories/icoffee) and [`baron-menu`](/repositories/baron-menu).
 
 ## Running it locally
 
@@ -138,6 +160,8 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build   # the full check
 | Database | `node:sqlite` locally, Postgres (`pg`) in production — logins only |
 | Content | Octokit + `@octokit/auth-app` (GitHub), `git` via `execFile` (local) |
 | Images | `react-easy-crop` in the browser, `sharp` on the server |
+| Charts | Recharts 3.11.3 through shadcn's chart component, with `react-is` pinned to React's exact version, because Recharts tells element types apart through it and a copy from another React release misreads them |
+| Drag and drop | `@dnd-kit/react` 0.5 (with `@dnd-kit/dom` and `@dnd-kit/helpers`), for the Overview board |
 | Validation | zod 4 |
 | Tests | Vitest 5, `lib/**/*.test.ts`, Node environment |
 | Hosting | Vercel, `vercel.json` pins `fra1` |
@@ -237,6 +261,104 @@ text goes back only if it *still* holds the value that publish gave it, and an
 image only if it is still the image that publish put there. Undoing an old
 publish therefore cannot clobber a later one.
 
+## Search & AI
+
+Every site has a **Search & AI** tab (`/sites/<id>?tab=seo` opens it): how the
+site reads to Google, to link previews, to answer engines and to AI
+assistants, which is what SEO, AEO and GEO mean here. It was built for the SEO
+and content teams, and the SEO team signs in with its own Content creator
+account. **What a good score asks of a site, and where each site stands, is the
+[Search & AI standard](/standards/seo)**; this section is only how the
+dashboard does the checking. The design notes are in `docs/design.md` §4a.
+
+Two sources feed it:
+
+- **Your content** (`lib/seo/content-checks.ts`) reads the site's text **with
+  the drafts in the browser included**, so a score moves while someone types
+  and a fix shows before it is published. It checks title and description
+  lengths per language, duplicates, the brand named in the home description,
+  FAQ answers, image descriptions, and text left untranslated or as a
+  placeholder. The length bands are the brand sites' own
+  (`createSeoCopyTest`), *so the dashboard and the site's tests agree on what
+  fits*. The exception is adawygroup.com: its test is looser so the SEO
+  team's sheet goes in as written, and the dashboard still uses the standard
+  band there, so it marks some of the sheet's shorter group titles as short.
+- **Live site** (`lib/seo/scan.ts`) fetches the home page, `robots.txt`,
+  `llms.txt`, the Markdown version of the home page and the sitemap, from the
+  server, with a 12-second timeout and a 2 MB cap. It checks indexing, speed,
+  canonical and hreflang tags, Open Graph, which search and AI crawlers
+  `robots.txt` lets in, Content Signals and JSON-LD. The four sites the
+  dashboard cannot edit get this half only.
+
+How it behaves, and why:
+
+- **A live scan is cached for 30 minutes per site and shared by everyone**
+  (**Check again** throws it away). *Why:* the Sites cards, the tab and the
+  [Overview](#overview) all read the same scans, so forty sites are fetched
+  once per half hour, not once per page view. The scan streams in, so the
+  editor is usable before it arrives.
+- **A slow first answer is timed a second time** before it counts as the
+  site's speed, *because it is usually a cold start*, not the site.
+- **The scan only fetches addresses from `lib/sites.ts`.** The rescan action
+  takes a site id, never a URL, *so nobody can point the server at an address
+  of their choosing*. Its requests name themselves `AdawyContentCheck`, so they
+  can be told apart in a site's logs.
+- **Each area scores out of 100 from the checks it ran** (`lib/seo/report.ts`):
+  Google search, link sharing, answer engines, AI assistants and copy quality.
+  A problem costs 1, an improvement ½, a tip nothing, and the site's score is
+  the mean of its areas. *Why per check run:* a site with more copy runs more
+  checks, and a fixed cost per problem would punish it for that. A score with
+  anything still open stops at 99, so 100 never sits beside a warning.
+- **Every finding names who fixes it**: the content team, here (**Fix** jumps
+  to the field), or the software team, in the site's code. *Why:* most live
+  problems (no `llms.txt`, no structured data) are code, and an editor should
+  not chase a finding they cannot fix.
+
+The tab has four parts: **Checks** (scorecard, findings and **Copy report**, a
+Markdown summary to paste into a ticket), **Google & sharing** (result and
+share-card previews per page and language, with length meters that move as
+you type), **FAQ answers** (how an assistant would quote each one) and **AI &
+LLMs** (crawler access, `llms.txt`, what agents read, structured data).
+
+**It shows no traffic or Google Search numbers.** An analytics page for
+PostHog and Search Console was built and taken out again before release,
+because both tools already have their own dashboards.
+
+## Overview
+
+The **Overview** page (in the header, between Sites and Users) is built only
+from data the dashboard already has, so it needs no keys and adds no scanning:
+
+- **From the live scans:** the average score, sites to improve (under 85),
+  problems to fix split by who fixes them, score by site (weakest first, each
+  opening that site's Search & AI tab), the most common problems and which
+  sites have them, sites by score band, problems by area, and blocked
+  crawlers. Preview addresses are left out of the blocked-crawler count,
+  *because they block crawlers on purpose*.
+- **From the publish history:** publishes per week, by person and by site.
+  It reads the history through the store's `log()`, which skips the list of
+  changed files, *because on GitHub that list costs one request per commit*;
+  `log()` costs one per site.
+
+**Each person arranges their own board.** Charts are added from **Add chart**,
+removed or reset (both with Undo), and dragged by a handle with a mouse, by
+touch or from the keyboard, with screen-reader announcements in both
+languages. Each chart's menu sets its type, size, colour, rows or weeks,
+order and title, or duplicates it. **A chart only offers the types that fit its
+data**: only parts of a whole get a donut, and only a series over time gets a
+line or area, *because any other pairing draws a picture the numbers do not
+support*. The board lays out at once and each chart fills in as its data
+arrives.
+
+**The layout is saved in the browser, not the database**: `localStorage`, one
+key per user. It is a deliberate shortcut: it needed no migration, at the cost
+that a layout does not follow its owner to another device. The `shortcut:`
+comment in `components/overview/use-layout.ts` marks it, and a column on the
+user table is the upgrade once people ask for that. A saved layout is checked
+with zod when it is read (`parseLayout` in `lib/overview-board.ts`), and a
+broken or out-of-date one falls back to the default, *because it lives in the
+browser and can outlast the release that wrote it*.
+
 ## Content stores
 
 `CONTENT_STORE` picks where content is read and written. All three implement
@@ -313,7 +435,10 @@ vercel deploy --prod
 ```
 
 **By hand, from the repo folder, with the Vercel CLI.** There is no CI, so
-nothing runs those checks for you. The Git integration is not an option on
+nothing runs those checks for you. **A deploy that adds sites goes after their
+sandbox folders are merged** into
+[`adawy-content-sandbox`](/repositories/adawy-content-sandbox), because in
+practice mode a site with no folder fails to open. The Git integration is not an option on
 the Hobby plan, which refuses private organisation repositories — the same
 constraint as the rest of the org ([Deployment](/how-we-work/deployment)).
 
@@ -390,6 +515,9 @@ sites are announced to the team.
 | `lib/images.test.ts` | A portrait photo replacing a landscape image at the wrong size or format |
 | `lib/password.test.ts` | Arabic-only passwords refused, or weak ones accepted |
 | `lib/labels.test.ts` | Unreadable field names in the editor |
+| `lib/seo/seo.test.ts` | Page titles found without the brand suffix, a fixed field still flagged because the draft was ignored, `robots.txt` groups read wrongly, a preview address failed instead of explained, area scores that do not add up |
+| `lib/overview.test.ts` | Unchecked sites ranked first, a problem counted twice for one site, training crawlers or preview addresses counted as blocked, publishes put in the wrong week |
+| `lib/overview-board.test.ts` | A broken or out-of-date saved layout crashing the page, a chart type its data does not fit, a move past the ends of the board or a duplicate past its cap |
 
 The design also plans a Playwright run against a throw-away repo; **it does
 not exist yet.**
@@ -413,3 +541,6 @@ and undo, and users and permissions. They are listed on
 | An invited person never got the email | Resend not configured in that environment, or the link expired after three days | Users page → resend the link; without email it is shown on screen |
 | History in a busy real repo misses older publishes | History reads the latest 100 commits on the site's path and keeps only dashboard ones | Undo what you need while it is recent; a developer can still revert older ones in git |
 | A site image cannot be replaced | Its folder is not in `imageDirs` | Add the folder to that site in `lib/sites.ts` — unless it is a film-frame sequence |
+| A newly added site fails to open online | Practice mode reads `<site id>/` in `adawy-content-sandbox`, and that folder does not exist yet | Copy the site's text and allowed image folders from its `main` into the sandbox, merge that, then deploy the dashboard |
+| Search & AI still shows a problem the site has fixed | The live scan is cached for 30 minutes | Press **Check again** on the site's Search & AI tab |
+| The Overview lost someone's chart layout | The layout lives in that browser's `localStorage`, so another device or cleared storage shows the default | Expected until the layout moves to the database |

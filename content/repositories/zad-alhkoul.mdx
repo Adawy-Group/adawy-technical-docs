@@ -522,6 +522,14 @@ production):
 - **An IndexNow key file** in `public/`, so Bing and the other IndexNow
   engines can be pinged to recrawl after a content deploy (the README has the
   call).
+- **A Search Console ownership file** in `public/`, since 3 December 2026
+  (#67). The Google account that owned the domain property was disabled on
+  30 November, so the site is now a URL-prefix property verified by that HTML
+  file at the site root. Google fetches it again from time to time, so
+  **deleting or renaming it un-verifies the property**. Like the IndexNow key,
+  it is served as-is only because the proxy matcher skips paths with a dot in
+  them ([the matcher trap](#traps)). The account change itself is in
+  [Domains, DNS & Email](/architecture/domains-and-email).
 
 Still open after launch: every value in `src/lib/contact.ts` (the WhatsApp
 number is a dummy), the privacy and terms bodies (both pages still say they

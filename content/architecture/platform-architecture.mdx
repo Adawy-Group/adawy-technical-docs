@@ -13,9 +13,11 @@ ideas hold it together, and knowing them is the difference between adding a
 section in an afternoon and breaking the whole page.
 
 The other thirty apps in the monorepo are covered on
-[the repository page](/repositories/adawy-platform): twenty-eight holding
-pages, and the Studio and Software sites, which draw their 3D with an engine of
-their own rather than with the machinery on this page.
+[the repository page](/repositories/adawy-platform): twenty-seven holding
+pages, and the Studio, Software and Pack sites, which draw their 3D with
+engines of their own rather than with the machinery on this page. What they
+do share with it (the renderer's lifecycle, the GPU check, the scene-build
+helpers) is in `@adawy/gl`.
 
 This page is the **orientation**. The file-level detail lives in the platform
 repo, and deliberately not here — see [where each fact lives](#where-each-fact-lives)
@@ -120,6 +122,26 @@ compiled, and only then builds the field, so a slow GPU stretches the count
 instead of dropping frames in the first shot. Every other page keeps the
 drawn-mark splash. Heavy init belongs on *warm*, never on a visitor's first
 gesture, because on a phone the first gesture is a scroll.
+
+**Phones get no splash at all** (#467). On a screen matching
+`(max-width: 767px), (pointer: coarse)` the stylesheet hides the splash before
+any script runs, the copy stays exactly as painted, and the page enters a tick
+after hydration. The 3D field fades in behind the copy once it is built.
+*Why:* on PageSpeed's slow phone the splash covered the headline until the
+count ended, so the largest paint waited for it, and a real phone visitor
+waited 9 to 14 seconds to read the page. Two more things keep a phone's first
+paint whole (#468):
+
+- **The home page holds its first paint for the headline.** A
+  `<link rel="expect" href="#home-hero-title" blocking="render">` (React
+  hoists it into the `<head>`) stops a slow phone painting the header alone
+  and the headline a chunk later. Browsers without support ignore it.
+- **Without a splash, *entered* does not flush the scroll drivers.** They keep
+  wiring in idle slices, because wiring them all at once was one task of about
+  350 ms on a page the visitor could already see.
+
+The third-party tags start later still, eight seconds after `load`
+([why](/repositories/adawy-platform#things-that-will-surprise-you)).
 
 ## 2. Driver → channel → stage
 
@@ -277,14 +299,19 @@ owns only its choreography and what it draws:
   shaders is not enough: the GPU driver builds its pipeline state the first
   time an object is drawn into a target, and an object first met mid-scroll
   stalls that frame by tens of milliseconds. Each point is drawn dry first
-  (`compileDraws`), and the real draw waits until every program has linked
-  (#417), because three links a program on its first draw and the main thread
+  (`compileDraws`, in `@adawy/gl/scene-build` since Pack needed it too), and
+  the real draw waits until every program has linked (#417), because three
+  links a program on its first draw and the main thread
   waits for the driver, 20 to 500 ms each time. That stall is invisible to
   PageSpeed, which renders without a GPU and mounts no scene, so measure the
   3D pages in a real browser as well.
-- **It knows when to draw one still.** Reduced motion always gets a single
-  frame. The heavy product takes also reduce under Save-Data, on a device
-  reporting 2 GB of memory or less, or on a software GL renderer.
+- **It knows when to draw one still, and when to draw nothing.** Reduced
+  motion always gets a single frame. The heavy product takes also reduce
+  under Save-Data, or on a device reporting 2 GB of memory or less. On a
+  software GL renderer or with no WebGL the scene is never mounted and the
+  page's plain version stands: `@adawy/gl/capability` probes once, with a
+  throwaway context, because three.js on the CPU freezes the tab and a
+  single still is the backstop for a scene that boots by another route.
 
 The careers page's badge on a lanyard (#346) is a scene on the same host, so
 it gets the same lifecycle rather than one of its own. The pointer lean, the
@@ -355,10 +382,10 @@ In the platform repo:
 | ---- | ------ |
 | `docs/pitfalls.md` | The bug ledger — read it before your first scroll take |
 | `docs/stage.md` | The canvas and the driver → channel → stage split, in full |
-| `docs/perf.md` | The tier, and what a new effect owes it |
+| `docs/perf.md` | The tier, what a new effect owes it, and how to measure a page (local Lighthouse against PageSpeed) |
 | `docs/shipping.md` | What is tracked, what is generated, what never ships |
 | `AGENTS.md` | The Next.js and Turborepo warnings, and the shadcn contract — why you edit the component, not the call site |
-| `packages/brand-app/README.md` | The shell all twenty-eight holding apps are built on, and what each still owns |
+| `packages/brand-app/README.md` | The shell all twenty-seven holding apps are built on (and Software's and Pack's layout), and what each still owns |
 | `PRODUCT.md` | Brand personality, design principles, anti-references |
 
 You need repository access to read those. If you have been given work on

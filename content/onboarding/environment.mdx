@@ -22,6 +22,7 @@ anything harder depends on it.
   <Task>**Python 3** — only if you will touch `jumeira` or `zad-alhkoul`, whose asset scripts need it (and `baron-menu`, only as the simplest local server). `zad-alhkoul`'s hero-film bake also needs ffmpeg.</Task>
   <Task>**PHP and Composer** — only for [`aladawy-shop-wp`](/repositories/aladawy-shop-wp)'s PHPUnit and PHPCS checks. Running the WordPress site itself needs neither: it boots in WordPress Playground, which runs PHP inside Node.</Task>
   <Task>**ffmpeg, ImageMagick and a bash shell** — only for [`jumeira`](/repositories/jumeira)'s film-frame and brand bakes (its audio bake needs macOS `afconvert`). Neither is needed to build or run it: every bake's output is committed, so a fresh clone needs none of this.</Task>
+  <Task>**Blender and ffmpeg**: only to rebuild the platform's 3D models, product renders and clips (the hand-run scripts in `apps/group` and `apps/pack`). Their output is committed too, so running the sites needs neither.</Task>
 </Checklist>
 
 <Callout type="info">
@@ -152,7 +153,7 @@ vercel env pull .env.local    # for Vercel-linked projects
 ```
 
 Only two repos document their variables in a committed `.env.example`
-(`adawy-platform`, in `apps/group/`, and `zad-alhkoul`). The rest boot with
+(`adawy-platform`, in `apps/group/` and `apps/software/`, and `zad-alhkoul`). The rest boot with
 none. Anything not covered comes from the team password manager or the Head of Technology —
 **never invent a value** ([security](/standards/security)).
 

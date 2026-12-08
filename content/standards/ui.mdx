@@ -141,9 +141,11 @@ primitive.
 - Build with the shared design system: `@adawy/ui` (shadcn-based primitives +
   section components), themed by the token slots in `@adawy/ui/globals.css`,
   animated with `@adawy/motion`. Check whether a component exists before
-  writing one. The group and studio forms both use its `Field`, `Input`,
-  `Textarea`, `Select` and `PhoneInput` (a country picker that posts the
-  number in E.164) rather than their own, so a form fix lands once.
+  writing one. The group, studio and pack forms use its `Input`, `Textarea`,
+  `Select` and `PhoneInput` (a country picker that posts the number in
+  E.164) rather than their own, so a form fix lands once: when the phone
+  field's flags (about 208 KB gzipped) were moved from loading on mount to
+  loading after the page, all three forms got it in one change (#469).
 - **Variants are `cva`, styles are classes.** A component's tones and sizes
   are one `cva` table, and `style` carries only runtime values as CSS
   variables ([why](/standards/coding#component-code)). Studio's `ActionLink`

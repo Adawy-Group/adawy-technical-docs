@@ -154,6 +154,17 @@ English can push a pinned section's content below the fold in Arabic. This is
 why the platform's type scale caps its display sizes against viewport height:
 a heading cannot outgrow the fold no matter how long the translation runs.
 
+**Base UI does not read `<html dir>`.** Its components take the reading
+direction from a `DirectionProvider` (`@adawy/ui/components/direction`), so an
+app that does not wrap its layout in one gets a slider or a list that runs
+left to right in Arabic while the page around it mirrors correctly. The group
+and Pack layouts set it from `getDirection(locale)`.
+
+**The brand's own name is the easiest Arabic to get wrong.** It is عدوي, with
+a final ي; عدوى reads as "infection", and the أدوي forms are simply wrong.
+Each differs by a dot or a letter and reads fine in a diff, so the group site
+tests its messages for it ([pattern 6](/architecture/patterns#6-enforce-it-do-not-document-it)).
+
 **Never concatenate translated strings.** `t("greeting") + name` assumes word
 order that does not survive translation. Use interpolation with named
 placeholders, and let the message file own the whole sentence.

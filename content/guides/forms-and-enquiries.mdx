@@ -79,10 +79,18 @@ complete until a **test submission has arrived in the client's actual inbox**.
 
 The platform delivers through **Resend**, configured with `RESEND_API_KEY`,
 `INQUIRY_TO` and `INQUIRY_FROM` (the software chat's are `CHAT_TO` and
-`CHAT_FROM`), each app parsing them with `parseMailEnv` from `@adawy/mail`.
-Those are declared in `turbo.json` so a changed value busts the right build
-cache, and documented in `apps/group/.env.example` and
-`apps/software/.env.example` ([security](/standards/security)).
+`CHAT_FROM`, Pack's `CONTACT_TO` and `CONTACT_FROM`), each app parsing them
+with `parseMailEnv` from `@adawy/mail`. Each must be declared in `turbo.json`
+so a changed value busts the right build cache, and they are documented in
+`apps/group/.env.example` and `apps/software/.env.example`
+([security](/standards/security)).
+
+**Check the recipient exists before launch.** Studio's job applications went
+to hiring@adawystudio.com, an address the mail server did not have. Resend
+accepted each one, so the form reported success, and only then logged it as
+bounced and suppressed the address: nobody received an application until they
+were moved to careers@adawygroup.com. The test submission in the real inbox,
+above, is what catches this.
 
 ## Form UX rules
 
@@ -105,7 +113,7 @@ cache, and documented in `apps/group/.env.example` and
 | ---- | ----- |
 | `aladawy-shop` | `lib/schemas/quote-request.ts`, `lib/enquiry.ts`, `lib/rate-limit.ts`, `app/api/quote/route.ts` |
 | `aladawy-pack` | `lib/schemas/`, `lib/enquiry.ts`, `app/api/contact/route.ts`, `app/api/quote/route.ts` |
-| `adawy-platform` | `apps/group/features/contact/` (schema, service, email and the multi-step inquiry form), the Server Action in `apps/group/app/[locale]/contact/actions.ts`, and `packages/mail` (mailer, sender headers, rate limit, mail env) |
+| `adawy-platform` | `apps/group/features/contact/` (schema, service, email and the multi-step inquiry form), the Server Action in `apps/group/app/[locale]/contact/actions.ts`, `apps/pack/lib/quote/` (a step-by-step quote that takes files), and `packages/mail` (mailer, sender headers, rate limit, mail env) |
 
 The platform's version is the most developed: a multi-step form with country
 and industry fields, a typed email template, and its own tests. Read it before
