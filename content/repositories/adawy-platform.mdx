@@ -590,8 +590,9 @@ split and summarizes what each of those files is for.
 
 ## CI and deployment
 
-One workflow, `.github/workflows/deploy.yml`. Every push to `main` deploys to
-production and every pull request into `main` gets a preview. It drives the
+One workflow, `.github/workflows/deploy.yml`. A push to `main` deploys the live
+apps it reaches to production, and a pull request into `main` previews the apps
+it edits. It drives the
 Vercel CLI instead of Vercel's dashboard Git integration, because the repo is
 private on the Hobby plan and dashboard Git needs Pro for that.
 
@@ -600,26 +601,45 @@ flowchart LR
     PUSH["push to main<br/>PR into main"] --> R
     HAND["hand run<br/>apps named, or all"] --> R
     subgraph V["verify"]
-        R["resolve affected apps<br/>turbo --affected"] --> T["turbo lint typecheck<br/>test build<br/>two tasks at a time"]
+        R["plan<br/>scripts/ci/plan.mts<br/>over turbo --affected"] --> T["turbo lint typecheck test<br/>every reached app<br/>two tasks at a time"]
+        T --> B["next build<br/>PR: reached live apps<br/>merge: group only"]
         T --> F["format:check"]
-        T --> A["accessibility<br/>axe, WCAG A/AA<br/>only when group was built"]
-        R --> H["hold<br/>drop HELD apps<br/>from production"]
+        B --> A["accessibility<br/>axe, WCAG A/AA<br/>when group was built"]
     end
-    V --> D["deploy<br/>one matrix job per affected app"]
+    V --> D["deploy<br/>PR: apps it edits<br/>merge: reached LIVE apps"]
     D --> I["IndexNow<br/>production only"]
     D --> C["preview-comment<br/>(PRs only)"]
 ```
 
-- **Both jobs run only what a change reaches.** `verify` checks the changed
-  packages and everything that depends on them, and `deploy` ships the apps
-  among them, both from Turborepo's dependency graph. A change to an
-  `@adawy/*` package still verifies every app that compiles it, so one app's
-  change cannot break a sibling unseen. Verify used to check everything on
-  every commit and count on the remote cache, but without a warm cache a
-  one-app change rebuilt all thirty-one (#326).
-- **Any doubt falls back to everything.** A root config change, a missing
-  base commit or any resolution error verifies and deploys every app, because
-  deploying too few is the only mistake that ships stale code.
+- **What a run checks and what it deploys are decided apart** (#474), by
+  `scripts/ci/plan.mts`, whose rules are tested by `scripts/ci/plan.test.mts`
+  at the start of every run. The workflow only collects the facts (`git diff`
+  and `turbo --affected`). Turborepo decides what is affected per *package*,
+  not per file, so one line in `packages/ui` reaches all thirty-one apps. Until
+  #474 that meant thirty-one `next build`s and thirty-one deploys on the PR
+  and again on the merge: about half an hour, and 62 of the 100 deploys Vercel
+  allows a day.
+- **Checks cover everything a change reaches.** Lint, typecheck and test run
+  for the changed packages and every package that depends on them, so one
+  app's change cannot break a sibling's types unseen (#326 narrowed this from
+  "everything, every commit").
+- **Builds and deploys cover what matters.** A PR previews only the apps it
+  edits under `apps/<app>/` (an edit to an app's `package.json` alone does
+  not count, or a dependency sweep would preview all thirty-one); a change to
+  shared packages alone previews `group` as the canary. A PR also runs
+  `next build` in CI for every **live** app it reaches, because a break only a
+  build sees would otherwise surface as a failed production deploy, leaving
+  that site on old code until something else reached it. A merge ships the
+  reached apps in `LIVE` and builds only `group` in CI (for the
+  accessibility sweep); Vercel builds the rest as it deploys them.
+- **Parked apps ship by hand.** An app not in `LIVE` (a parked domain or no
+  domain) is checked but never built or deployed automatically. Deploy it
+  with a hand run. A break only its `next build` sees therefore shows up on
+  that hand deploy, not in the PR, which is the price of not spending 24
+  deploys a merge on sites nobody visits.
+- **Any doubt checks everything.** A root config change, a missing base commit
+  or any resolution error checks every app. Deploys stay bounded by the rules
+  above, so a fallback costs CI minutes, not the deploy cap.
 - **Verify runs two tasks at a time.** The private repo's runner has two
   cores and about 7 GB. A change that reaches every app (a dependency bump)
   ran ten builds at once, ran out of memory and was killed with exit 143;
@@ -630,13 +650,12 @@ flowchart LR
   every app, and a name not in the map fails the run rather than deploying
   less than was asked. The deploy job refuses a hand run from any other
   branch, which would ship unmerged code to production (#327).
-- **An app can be held from production.** An app named in the workflow's
-  `HELD` list is verified and gets PR previews like any other, but no push
-  or hand run ships it to production (#453). It is for a site being rebuilt
-  while its domain still serves the old one, which a deploy from `main` would
-  replace: Pack was held this way until its launch, and `HELD` is empty
-  today. Launching is deleting the name. The filter tests itself on every run
-  and deploys nothing if it ever stops dropping a held app.
+- **`LIVE` lists the launched apps**: group, studio, pack, print, supplies,
+  marketing and bizdev. Launching an app is adding its name, and forgetting to
+  is silent: the site simply stops getting deploys on merge. `LIVE` replaced
+  the `HELD` list (#453, #474): an app not in it is never shipped by a push,
+  which covers a domain that still serves a holding page. A hand run can ship
+  any app, so don't name one whose domain must not be replaced.
 - **Each production deploy pings IndexNow.** After an app's production deploy,
   `scripts/indexnow.mjs` sends its live sitemap to IndexNow (Bing, and through
   it ChatGPT search and Copilot), so a change is crawled in hours (#464). Apps
@@ -646,15 +665,14 @@ flowchart LR
 - A **preflight** step checks each Vercel project id and root directory
   (`apps/<app>`) against the API. A wrong root directory would otherwise
   upload green and build the wrong thing.
-- **Adding an app** is one line in the workflow's `apps` map plus a
+- **Adding an app** is one line in `APPS` in `scripts/ci/plan.mts` plus a
   `VERCEL_PROJECT_ID_<APP>` secret (hyphens become underscores:
   `VERCEL_PROJECT_ID_LAW_FIRM`). An app whose secret is missing skips its
   deploy, so it can land before its Vercel project exists.
 - Dependabot opens grouped npm PRs **monthly** (react, three, next, tooling,
   runtime, and one PR for all security updates, #418) and GitHub Actions PRs
   monthly. Monthly rather than weekly because every one of them touches the
-  root lockfile, so CI verifies all thirty-one apps for it, about 100 Actions
-  minutes a PR. Dependabot's PRs get no repository secrets, so their deploy
+  root lockfile, so CI checks all thirty-one apps for it. Dependabot's PRs get no repository secrets, so their deploy
   steps skip and the Turborepo cache runs cold. The maintainer lands a round
   of green bumps as one batched PR, for the conflict reason in [Stack](#stack).
 
@@ -676,14 +694,13 @@ flowchart LR
 </Callout>
 
 <Callout type="warning">
-  **Vercel's Hobby plan allows 100 deployments a day, previews included.** A
-  change that reaches all thirty-one apps spends thirty-one on every push to
-  its PR and thirty-one more on its merge, so two such changes in one day
-  use the allowance up, and every deploy after that fails with
-  `api-deployments-free-per-day` ("try again in 24 hours"). The push run of
-  7 December failed that way. Spread package and dependency PRs across days,
-  and when it happens, redeploy the failed apps once the limit lifts with a
-  hand run that names them.
+  **Vercel's Hobby plan allows 100 deployments a day, previews included.**
+  Past it, every deploy fails with `api-deployments-free-per-day` ("try again
+  in 24 hours"). The push run of 7 December failed that way, when a change
+  reaching all thirty-one apps deployed every one of them. Since #474 a shared
+  change costs a preview per app it edits and at most seven production deploys,
+  but a hand run with no apps named still spends thirty-one. When the limit
+  hits, redeploy the failed apps once it lifts with a hand run that names them.
 </Callout>
 
 Full detail on [Deployment](/how-we-work/deployment).

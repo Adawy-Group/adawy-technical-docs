@@ -186,7 +186,7 @@ the department's most-applied pattern, and it has its own record:
 | A `tel:` matches its displayed number | A test, because *"`tel:` and `mailto:` are invisible to the eye but are what a tap actually dials"* |
 | A publishing switch is set in **both** places it must be | A test holding the two copies together |
 | A home title and description fit a search result | A length test in every platform app with a domain, because a 200-character description looks fine on the page and is cut mid-sentence in the results |
-| An app held from production is never deployed | The deploy workflow's hold step tests its own filter on every run and deploys nothing if it fails, because that filter is the only thing between a push and a live site that must not be replaced |
+| A merge deploys only live apps, and a PR previews only what it edits | `scripts/ci/plan.test.mts` replays real past PRs through the deploy plan at the start of every run, because the plan is the only thing between a merge and the wrong set of production deploys |
 
 **Why, concretely.** The department's own history is the argument: the
 accessibility findings on the old site were all things a checklist was supposed
