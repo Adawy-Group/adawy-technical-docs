@@ -117,7 +117,7 @@ custom sections, or bespoke motion?**
      عدوي with a final ي, because عدوى reads as "infection"
      ([i18n & RTL](/standards/i18n-rtl#the-traps-that-only-appear-in-arabic)).
 3. **Wiring:** three lists know every app, and missing one fails quietly:
-   - **`.github/workflows/deploy.yml`**: one line in the `apps` map, plus a
+   - **`scripts/ci/plan.mts`**: one line in `APPS`, plus a
      `VERCEL_PROJECT_ID_<BRAND>` secret. Without the secret the deploy is
      skipped, not failed, so the app can merge before its project exists.
    - **The Vercel project**: root directory `apps/<brand>`. The deploy's
@@ -127,10 +127,10 @@ custom sections, or bespoke motion?**
      key the layout's `brand` takes), and `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`
      on the project for Production only.
 
-   If the brand's domain already serves something a deploy must not replace
-   (a holding page while the new site is built), also add the app to `HELD`
-   in `deploy.yml`. It is then verified and previewed but never shipped to
-   production, and launching is deleting its name. Pack launched that way.
+   A new app ships only by hand until it is in `LIVE` in the same file, which
+   also protects a domain that still serves a holding page. **Launching is
+   adding its name to `LIVE`**, and forgetting is silent: the site simply
+   gets no deploys on merge.
 4. **Domain:** set `PRODUCTION_HOST` in `lib/site/production-host.ts`. Until
    it names a host, every deployment is `noindex` and the holding page emits
    no Organization JSON-LD, which is right for a placeholder on a platform

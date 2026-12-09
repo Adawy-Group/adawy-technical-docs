@@ -51,7 +51,7 @@ adawy-platform/
   **holding pages** — one branded screen each, all on the `@adawy/brand-app`
   shell since 8 November 2026 and each a single `createHoldingPage` call since
   23 November — which is why a change to
-  `packages/ui` verifies and deploys every app rather than one. `apps/sites`
+  `packages/ui` checks every app rather than one. `apps/sites`
   and `apps/api` are planned.
 
   `@adawy/seo` and `@adawy/utils` were once planned and **were never
@@ -121,9 +121,11 @@ bespoke motion — the decision rule lives in the
 5. **Generalize on the third use, not the first.** A section used by one app
    can live in that app; the moment a second or third brand needs it, it moves
    to `packages/` — extraction is a deliberate step, not a default.
-6. **Turborepo runs the builds.** Only affected apps rebuild on a change; a
-   PR that touches `@adawy/ui` shows every affected app's preview, because
-   that change ships to all of them.
+6. **Turborepo decides what a change reaches.** Every affected app is
+   checked, but a PR previews only the apps it edits (`group` when it edits
+   only shared packages) and a merge ships only the live ones, because one
+   line in `@adawy/ui` reaches all thirty-one and Vercel's free plan allows
+   100 deploys a day ([why](/how-we-work/deployment#what-verify-actually-runs)).
 
 ## A standalone project (client work)
 

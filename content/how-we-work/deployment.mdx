@@ -30,19 +30,20 @@ FTP uploads, no editing on production, no exceptions.
   check had failed on `main` since the mail package landed on 23 November,
   and a failed `verify` skips `deploy`.
 
-  **Vercel's free plan also caps deployments at 100 a day.** A push that
-  touches a shared package deploys all 31 apps, and a busy day of pull-request
-  previews on top of that reaches the cap: on 7 December every deploy job of a
-  push run failed with `api-deployments-free-per-day`. Nothing is broken;
-  wait for the window to pass and redeploy the apps that missed out.
+  **Vercel's free plan also caps deployments at 100 a day.** On 7 December a
+  shared-package push deployed all 31 apps on top of a day of previews, and
+  every deploy job failed with `api-deployments-free-per-day`. Since 9
+  December (#474) a merge deploys only the live apps it reaches, at most
+  seven. If the cap is hit anyway, nothing is broken: wait for the window to
+  pass and redeploy the apps that missed out.
 </Callout>
 
 ## Environments
 
 | Environment | What it is | When it updates |
 | ----------- | ---------- | --------------- |
-| **Preview** | A unique URL per pull request | The `deploy` job runs `vercel deploy` on every push to a PR branch |
-| **Production** | The project's live URL | The `deploy` job runs `vercel deploy --prod` on merge to `main` |
+| **Preview** | A unique URL per pull request | The `deploy` job runs `vercel deploy` on every push to a PR branch, for the apps the PR edits (`group` when it edits only shared packages) |
+| **Production** | The project's live URL | The `deploy` job runs `vercel deploy --prod` on merge to `main`, for the reached apps in `LIVE`; parked apps by hand |
 
 <Callout type="info">
   **That table is the pipeline where CI runs automatically, which today is
@@ -100,7 +101,7 @@ reaches so each run costs less ([below](#what-verify-actually-runs)):
 
 | Repo | What a merge to `main` does today |
 | ---- | ----------------------------------- |
-| `adawy-platform` | Verifies and deploys the affected apps; a pull request gets a preview |
+| `adawy-platform` | Checks the affected apps and deploys the live ones among them; a pull request previews the apps it edits |
 | `adawy-technical-docs` | Vercel's Git integration deploys it; `verify` and `external-links` run only by hand |
 | `jumeira`, `zad-alhkoul`, `aladawy-pack`, `adawy-group-links`, `aladawy-shop-wp` | **Nothing.** The workflow exists and starts only from the Actions tab (*Run workflow*) or `gh workflow run` |
 | `baron-menu`, `aladawy-shop`, `aladawy-links`, `aladawy-shop-links`, `adawy-dashboard`, `aladawy-pack-wp`, `icoffee` | Nothing — they have no workflow, only a monthly Dependabot config |
@@ -191,23 +192,32 @@ more than the four turbo tasks:
 
 | Step | What it does |
 | ---- | ------------ |
-| **Resolve affected apps** | Works out which apps a change reaches, through the dependency graph. Runs *first*, so a failing run still reports what it would have deployed |
-| **Verify** | `turbo lint typecheck test build` over the changed packages and everything that depends on them (`--affected`), **two tasks at a time** so a run that reaches every app fits the runner's memory |
+| **Test the deploy plan** | `node --test scripts/ci/plan.test.mts`: the rules below, replayed against real past PRs, before they decide anything |
+| **Plan** | `scripts/ci/plan.mts` turns `git diff` and `turbo --affected` into what to check, build and deploy. Runs *first*, so a failing run still reports what it would have deployed |
+| **Verify** | `turbo lint typecheck test` over the changed packages and everything that depends on them, then `next build` for the plan's build list, **two tasks at a time** so a run that reaches every app fits the runner's memory |
 | **Check formatting** | `pnpm format:check` at the root. Runs even when Verify failed, so one push reports every problem it has |
-| **Accessibility** | Serves the production build of `group` and runs axe-core over every route, asserting **zero WCAG A/AA violations** — only when the change reached `group` |
+| **Accessibility** | Serves the production build of `group` and runs axe-core over every route, asserting **zero WCAG A/AA violations** — whenever `group` was built |
 
-Three rules are deliberate:
+Four rules are deliberate:
 
-- **Verification and deployment are filtered the same way.** Until October
-  2026 verification was never filtered, on the theory that unchanged packages
-  come back from Turborepo's remote cache. Without a warm cache, a one-app
-  change rebuilt all thirty-one apps, which is minutes the organisation does
-  not have.
-- **Every doubt widens both.** A root config change, a missing base commit or
-  any resolution error verifies and deploys *everything*. Over-verifying costs
-  minutes; under-deploying ships stale code.
-- **A change to `packages/ui` deploys all thirty-one apps**, because it
-  genuinely reaches all of them. A change under `apps/group` deploys one.
+- **Checking follows the dependency graph; building and deploying follow what
+  matters.** Turborepo decides what is affected per package, not per file, so
+  a change to `packages/ui` reaches all thirty-one apps. All thirty-one are
+  linted, typechecked and tested, because that is cheap and catches most
+  breaks. Only the **live** apps it reaches are built in CI on the PR, only
+  the apps the PR edits get previews, and only the live ones ship on merge.
+  Until 9 December (#474) every reached app was built and deployed: about half
+  an hour and 62 of Vercel's 100 daily deploys for one shared change.
+- **Every live app a PR reaches is built before merge.** A break only
+  `next build` sees (a prerender error, a server/client boundary) would
+  otherwise first appear as a failed production deploy, and Vercel keeps the
+  old build live, so that site would drift behind `main` unnoticed.
+- **Every doubt checks everything.** A root config change, a missing base
+  commit or any resolution error checks every app. Deploys stay bounded by the
+  rules above, so a fallback costs minutes, never the deploy cap.
+- **Parked apps ship by hand.** An app not in `LIVE` in `scripts/ci/plan.mts`
+  is never built or deployed automatically. A shared change that breaks only
+  its build shows up on its next hand deploy.
 
 A hand run (*Run workflow* in the Actions tab) takes an optional list of apps,
 and deploys only from `main`, because a hand run from a branch would ship
@@ -251,13 +261,12 @@ unmerged code to production.
   while production quietly stays on the previous build. The CLI's own default
   ignore list covers both, which is why this only bites once someone adds a
   `.vercelignore`.
-- **An app can be held back from production.** `HELD` in the platform's
-  `deploy.yml` lists apps whose production a push must not replace; the
-  `verify` job drops them from the deploy list and says so in the run
-  summary, and fails the run if the filter ever stops working. Pack sat
-  there until its launch on 6 December, while adawypack.com showed a
-  holding page that a deploy from `main` would have overwritten. The
-  list is empty today. Pull-request previews of a held app still deploy.
+- **Only `LIVE` apps ship on merge.** `LIVE` in `scripts/ci/plan.mts` names
+  the launched apps; a push never deploys any other app to production, so a
+  domain still serving a holding page is safe from `main`. It replaced the
+  `HELD` list that kept Pack's holding page up until its launch on 6
+  December. A hand run can ship any app, so don't name one whose domain must
+  not be replaced.
 - **IndexNow runs after each production deploy** of an app with a domain,
   with `continue-on-error`, so a failed ping never fails a deploy.
 - **Each PR gets one previews comment**, rewritten in place rather than piling

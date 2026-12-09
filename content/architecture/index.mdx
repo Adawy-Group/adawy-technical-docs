@@ -68,7 +68,7 @@ into it as ordinary commits
 ([how](/architecture/platform-architecture#4-commits-that-do-not-come-from-a-developer)).
 The holding pages are one branded screen each, all twenty-seven rendered by
 `createHoldingPage` from the `@adawy/brand-app` shell. They are real apps with real deploys, which is why a
-change to `packages/ui` verifies and deploys every app rather than one.
+change to `packages/ui` checks every app rather than one (and deploys the live ones).
 
 ## Why this shape (the business reason)
 
