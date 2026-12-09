@@ -33,6 +33,7 @@ through for the 10% of occasions where the reasoning matters.
 | [014](#adr-014--a-content-dashboard-that-commits-to-the-site-repos-not-a-cms) | Non-developers edit site text and images in a dashboard that publishes by committing to each site's repo — no CMS, no content database | <Badge tone="building">Practice mode</Badge> | Every Next.js site |
 | [015](#adr-015--the-aladawy-client-sites-stay-on-wordpress) | aladawyshop.com and aladawypack.com stay on WordPress, rebuilt with the department's own theme and plugin | <Badge tone="live">Built</Badge> | Two clients |
 | [016](#adr-016--the-icoffee-store-stays-on-shopify) | The ICOFFEE store stays on Shopify: the department builds its theme and a small app, and the checkout runs on draft orders | <Badge tone="live">Built</Badge> live since 20 Oct 2026 | One client |
+| [017](#adr-017--one-typed-token-source-generates-every-brands-css-and-colour-constants) | Brand palettes and the shared token contract live once, as typed hex data in `@adawy/tokens`; CSS and every non-CSS colour are generated or imported from it | <Badge tone="planned">Not built</Badge> | `adawy-platform` |
 
 ## How to add one
 
@@ -547,3 +548,69 @@ was wrong is the most useful thing in the file.
     only once the store team marks them paid, so a team that forgets to mark
     them paid quietly stops paying out points. The rule is in the hand-over,
     not in code.
+
+## ADR-017 — One typed token source generates every brand's CSS and colour constants
+
+- **Context:** An audit of `adawy-platform` on 9 December 2026 found the
+  design system had no single source of truth. Group's stylesheet re-declared
+  the 100–500 ramps of 15 brands, and pack and software declared their own
+  again. Every holding app kept its colour twice: a hex `FIELD` in TypeScript
+  and an oklch `--field` in CSS. Its contrast test read the TypeScript copy
+  while the page rendered the CSS copy, so the test guarded the wrong value.
+  33 of 166 oklch values did not round-trip to the hex they claimed to be,
+  and that is why group and pack disagreed on `--pack-400`. The only full copy
+  of 24 brands' ramps sat in a baked file whose baker could no longer run.
+  Besides the 31 apps' CSS, about 40 places need colour without a DOM: viewport
+  `themeColor`, manifests, OG images and the email shell. three.js scenes need
+  numbers. The four full sites shared no type scale or breakpoints between
+  them: studio alone had 137 distinct arbitrary font sizes.
+- **Decision:** A new package, `@adawy/tokens`, is the only place a brand
+  colour is written.
+  - **The source is typed TypeScript data in hex**, the format the brand
+    guidelines, the bakers and `contrast.ts` already use. A small generator
+    (no new dependency) writes committed CSS from it. A test regenerates the
+    CSS in memory and fails if the committed output differs.
+  - **Non-CSS consumers import the typed values**: `themeColor`, manifests, OG
+    routes, the email shell, three.js brand colours, and the mark and card
+    bakers.
+  - **The contract is the set of names already in use**: shadcn's slots plus
+    `field`/`on-field*`. No parallel `ink`/`surface` vocabulary is added.
+    Every app also shares one set of type-step names (display → micro), one
+    set of breakpoints and one set of alpha steps, and each brand sets its own
+    values.
+  - **Ramps are global, and only the brand → contract mapping is scoped**
+    (`[data-brand]`), so a page that shows many brands at once still works.
+    A section that changes palette (pack's "day world") rebinds the contract
+    for its subtree, independently of the user's light/dark theme.
+  - **Enforcement, per [ADR-012](#adr-012--machine-enforce-a-rule-wherever-the-mistake-would-not-look-like-one):**
+    - contrast and completeness tests on the data;
+    - a test that fails when any palette value is retyped anywhere else;
+    - a lint error on arbitrary colours, font sizes and breakpoints in class
+      names;
+    - a dead-export check, so the package cannot rot the way `@adawy/design`
+      did before it was retired in November 2026.
+  - **Not tokens:** material and lighting colours that belong to one scene
+    (kraft, glass, studio lights) stay in that scene's file.
+- **Consequences:**
+  - One edit changes a brand everywhere, and a contrast failure now fails on
+    the colour the page actually renders.
+  - **Every palette edit rebuilds every app** and redeploys every live one,
+    because the package is shared. Palette edits are rare enough to accept
+    this. It is also why scene materials were kept out.
+  - **A generated file is in the repo.** Editing it by hand fails CI, and the
+    fix is always to edit the source and regenerate.
+  - **The migration moves pixels on purpose.** Snapping studio's, software's
+    and pack's sizes, alphas and breakpoints to the shared steps changes how
+    some pages look. Each migration PR is gated by screenshot diffs (English
+    and Arabic, mobile and desktop) under a perceptual threshold. Anything
+    above it must appear in the PR's list of intended changes. Canvases are
+    masked, and their colours are checked by unit tests.
+  - **The CI plan changes first.** Pull requests preview only the live apps
+    they edit, so a sweep across 22 holding apps does not exhaust the
+    100-deploys-a-day cap. Each migration step ends with a full build of all
+    31 apps, because parked apps are otherwise only typechecked.
+  - Rejected: a CSS-first token package, because every non-DOM consumer would
+    keep a hand-copied literal. Also rejected: W3C token JSON with Style
+    Dictionary, because a dependency and its transforms only pay off once
+    designers maintain tokens as Figma variables, which they do not today. If
+    that changes, this record is the one to revisit.
