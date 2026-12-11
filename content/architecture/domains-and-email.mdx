@@ -13,7 +13,7 @@ between a five-minute DNS edit and a week of silently bounced email.
 | Layer | Who | What lives there |
 | ----- | --- | ---------------- |
 | **Registrar** | Name.com | Ownership and renewal of every domain. The domain expires here, not at the host, so keep auto-renew on |
-| **DNS** | The Verpex reseller host, nameservers `ns1`–`ns4.mysecurecloudhost.com` | Every record of almost every zone, edited in WHM's Zone Editor or its API. The exceptions are on **Cloudflare**: adawybusinessdevelopment.com, and the thirteen brand domains that went live in December (table below) |
+| **DNS** | The Verpex reseller host, nameservers `ns1`–`ns4.mysecurecloudhost.com` | Every record of almost every zone, edited in WHM's Zone Editor or its API. The exceptions are on **Cloudflare**: adawybusinessdevelopment.com, and adawysoftware.com plus twelve brand domains that went live in December (table below; adawyit.com stayed on Verpex) |
 | **Websites** | Vercel, or the Verpex host | Twenty-one group domains and `admin.adawygroup.com` on Vercel, one project each ([ADR-001](/architecture/adrs)); the two Aladawy client sites on WordPress on the Verpex host |
 | **Email** | cPanel on the same Verpex host | Mailboxes for the Verpex-hosted domains. adawygroup.com is on **Google Workspace**; the Cloudflare zones have no MX and no mailboxes |
 

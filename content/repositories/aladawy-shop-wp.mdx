@@ -394,7 +394,10 @@ mode, which lets admins through, or accept the window.
 For a change to a few files, the repo has had a script since
 9 December 2026: `sh bin/deploy-files.sh <base-ref> <repo-path>…`. It
 uploads each file **as committed on `origin/main`** through a cPanel session
-(the account has no SSH), with the WHM token from `.secrets/`.
+(the account has no SSH), with the WHM token from `.secrets/`. **It fetches
+first and uploads the remote tip, not your local checkout**, so check
+`git log origin/main` before running it: a teammate's newer commit would
+ship too.
 
 - **Live is checked before it is overwritten.** Each live copy is downloaded
   first and must equal the file at `<base-ref>`, the version you believe is
@@ -406,7 +409,10 @@ uploads each file **as committed on `origin/main`** through a cPanel session
   leave some files new and some old; the backup below covers that.)
 - **Rollback is the backup it keeps:** the live copies are saved under
   `bin/.backup/<time>/` (git-ignored), and you re-upload them with cPanel's
-  File Manager.
+  File Manager. **The backups are named by file name, not path**, so two
+  files with the same name in one run (two `index.php`, say) overwrite each
+  other's backup. Send such files in separate runs until the script keys
+  them by path.
 
 The credit link's move to adawysoftware.com is on live (checked on
 11 December 2026), and it is the script's own usage example. For a

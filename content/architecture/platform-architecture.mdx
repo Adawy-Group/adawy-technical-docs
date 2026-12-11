@@ -151,8 +151,8 @@ test will tell you, because there is nothing to test.
 ### Two rules the tests enforce
 
 **Address elements through `platform/scroll/lib/anchors.ts`, never a raw selector
-string.** JSX spreads `{...anchor("data-why")}`; drivers call
-`query("data-why")`. Both sides take the same union, so renaming an anchor
+string.** JSX spreads `{...anchor("data-about-stage")}`; drivers call
+`query("data-about-stage")`. Both sides take the same union, so renaming an anchor
 fails the build at every use instead of silently matching nothing. A test fails
 on any raw `[data-*]` selector left in source.
 
