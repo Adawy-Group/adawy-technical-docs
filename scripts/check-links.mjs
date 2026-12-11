@@ -186,6 +186,51 @@ for (const file of mdxFiles) {
   }
 }
 
+// 3b. The system map (lib/system-map.json) is a second picture of the
+//     repositories, and a picture nobody checks drifts the way prose does.
+//     Every repository page needs a node, every node's page must exist, and
+//     every edge must join two real nodes, or the map silently loses a repo
+//     or draws a line to nothing. JSON, not .ts, so this script reads it with
+//     fs like the _meta.ts files above instead of importing TypeScript.
+const MAP_FILE = "lib/system-map.json"
+if (!fs.existsSync(MAP_FILE)) {
+  problems.push(`${MAP_FILE}: missing — the system map has no data`)
+} else {
+  const map = JSON.parse(fs.readFileSync(MAP_FILE, "utf8"))
+  const ids = new Set(map.nodes.map((n) => n.id))
+  // Only a box in the code lane stands for a repository: hosts and domains
+  // link to repo pages too, and must not hide a repository's missing box.
+  const mapped = new Set(map.nodes.filter((n) => n.lane === "code").map((n) => n.page))
+  // The component trusts these fields; a typo here passes JSON but hides a
+  // box (lane) or throws in the browser (kind).
+  const LANES = new Set(map.lanes.map((l) => l.id))
+  const WORLDS = new Set(["group", "client", "internal", "infra"])
+  const KINDS = new Set(["contains", "uses", "deploys", "serves", "publishes"])
+  if (ids.size !== map.nodes.length) problems.push(`${MAP_FILE}: two nodes share an id`)
+  for (const n of map.nodes) {
+    if (!LANES.has(n.lane)) problems.push(`${MAP_FILE}: node "${n.id}" is in lane "${n.lane}" — no such lane`)
+    if (!WORLDS.has(n.world)) problems.push(`${MAP_FILE}: node "${n.id}" has world "${n.world}" — not one of ${[...WORLDS]}`)
+  }
+  for (const e of map.edges) {
+    if (!KINDS.has(e.kind)) problems.push(`${MAP_FILE}: edge ${e.from} → ${e.to} has kind "${e.kind}" — not one of ${[...KINDS]}`)
+  }
+
+  for (const file of mdxFiles) {
+    const route = toRoute(file)
+    if (route.startsWith("/repositories/") && !mapped.has(route)) {
+      problems.push(`${MAP_FILE}: no node links to ${route} — add the repository to the map`)
+    }
+  }
+  for (const n of map.nodes) {
+    if (n.page && !routes.has(n.page)) problems.push(`${MAP_FILE}: node "${n.id}" links to ${n.page} — no such page`)
+  }
+  for (const e of map.edges) {
+    for (const end of [e.from, e.to]) {
+      if (!ids.has(end)) problems.push(`${MAP_FILE}: edge ${e.from} → ${e.to} names "${end}" — no such node`)
+    }
+  }
+}
+
 // 4. External links. Only with `--external` — see the header for why.
 const EXTERNAL_PATTERN = /https?:\/\/[^\s)\]"'<>]+/g
 

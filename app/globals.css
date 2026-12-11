@@ -416,3 +416,312 @@ html.dark .adawy-checklist[data-complete='true'] .adawy-checklist-count strong {
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
+
+/* ── System map ────────────────────────────────────────────────────────────
+ * components/system-map.tsx. Each box carries its world's colour as --w, the
+ * same hues as the world badges above, so "green means Group" holds across
+ * the whole site. Boxes are opaque so the edge lines pass *behind* them.
+ */
+
+.adawy-map {
+  margin: 1.5rem 0 0;
+  padding: 1rem 1.125rem 1.125rem;
+  border: 1px solid var(--adawy-hairline-soft);
+  border-radius: 0.625rem;
+}
+
+.adawy-map [data-world='group'] { --w: #15803d; }
+.adawy-map [data-world='client'] { --w: var(--x-color-primary-600); }
+.adawy-map [data-world='internal'] { --w: #7c3aed; }
+.adawy-map [data-world='infra'],
+.adawy-map [data-planned] { --w: var(--adawy-muted); }
+html.dark .adawy-map [data-world='group'] { --w: #4ade80; }
+html.dark .adawy-map [data-world='internal'] { --w: #c4b5fd; }
+html.dark .adawy-map [data-planned] { --w: var(--adawy-muted); }
+
+.adawy-map-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.adawy-map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.adawy-map-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.adawy-map-chip {
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--adawy-hairline);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.adawy-map-chip:hover {
+  background: var(--adawy-surface);
+}
+
+.adawy-map-chip[aria-pressed='true'] {
+  border-color: currentColor;
+  background: var(--adawy-surface);
+}
+
+.adawy-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--adawy-muted);
+}
+
+.adawy-map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.adawy-map-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--w, currentColor);
+}
+
+[data-planned] > .adawy-map-dot {
+  background: transparent;
+  border: 1px dashed var(--adawy-muted);
+}
+
+.adawy-map-lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 2.25rem;
+  margin-top: 1.25rem;
+}
+
+.adawy-map-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-opacity: 0.16;
+}
+
+.adawy-map-edges [data-planned] {
+  stroke-dasharray: 3 3;
+}
+
+.adawy-map[data-active] .adawy-map-edges path {
+  stroke-opacity: 0.05;
+}
+
+.adawy-map[data-active] .adawy-map-edges path[data-on] {
+  stroke-opacity: 0.85;
+  stroke-width: 1.5;
+}
+
+.adawy-map-lane {
+  position: relative;
+  min-width: 0;
+}
+
+.adawy-map-lane ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adawy-map-lane-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.adawy-map-lane-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--adawy-muted);
+}
+
+.adawy-map-node {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--w) 38%, transparent);
+  border-radius: 0.5rem;
+  background-color: var(--x-color-nextra-bg);
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--w) 7%, transparent),
+    color-mix(in oklab, var(--w) 7%, transparent)
+  );
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    opacity 0.18s ease-out,
+    border-color 0.18s ease-out;
+}
+
+.adawy-map-node[data-planned] {
+  border-style: dashed;
+  color: var(--adawy-muted);
+}
+
+.adawy-map-node:hover,
+.adawy-map-node[aria-pressed='true'] {
+  border-color: var(--w);
+}
+
+.adawy-map-node[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--w);
+}
+
+.adawy-map-node[data-dim] {
+  opacity: 0.32;
+}
+
+.adawy-map-node:focus-visible,
+.adawy-map-chip:focus-visible,
+.adawy-map-jump:focus-visible {
+  outline: 2px solid var(--x-color-primary-600);
+  outline-offset: 2px;
+}
+
+.adawy-map-panel {
+  min-height: 7.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--adawy-hairline-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.adawy-map-empty,
+.adawy-map-muted {
+  margin: 0;
+  color: var(--adawy-muted);
+}
+
+.adawy-map-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.adawy-map-tag {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--w) 32%, transparent);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--w);
+}
+
+.adawy-map-tag[data-world='infra'] {
+  color: var(--adawy-muted);
+}
+
+.adawy-map-summary {
+  max-width: 68ch;
+  margin: 0.375rem 0 0;
+}
+
+.adawy-map-links {
+  columns: 2 16rem;
+  column-gap: 1.5rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--adawy-muted);
+}
+
+.adawy-map-links li {
+  break-inside: avoid;
+  padding: 0.125rem 0;
+}
+
+.adawy-map-jump {
+  color: var(--x-color-primary-600);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.adawy-map-jump:hover {
+  text-decoration-color: currentColor;
+}
+
+.adawy-map-more {
+  display: inline-block;
+  margin-top: 0.625rem;
+  color: var(--x-color-primary-600);
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+}
+
+.adawy-map-more::after {
+  content: ' →';
+}
+
+/* Phones: one column, no lines. The panel's connection list carries them. */
+@media (max-width: 639px) {
+  .adawy-map-lanes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .adawy-map-edges {
+    display: none;
+  }
+
+  .adawy-map-lane ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .adawy-map-node {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adawy-map-node {
+    transition: none;
+  }
+}
