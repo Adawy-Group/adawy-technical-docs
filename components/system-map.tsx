@@ -92,8 +92,11 @@ export function SystemMap() {
 
   // On a phone the panel sits below every lane, out of sight of the box just
   // tapped, so bring it into view. On a wide screen it is already visible.
-  const select = (id: string | null) => {
+  const select = (id: string | null, { focus = false } = {}) => {
     setPinned(id)
+    // Following a connection from the panel unmounts the link just pressed;
+    // put keyboard focus on the box it led to rather than drop it to <body>.
+    if (id && focus) requestAnimationFrame(() => nodeRefs.current.get(id)?.focus())
     if (!id || !matchMedia('(max-width: 639px)').matches) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }))
@@ -130,10 +133,13 @@ export function SystemMap() {
   }, [visible])
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') setPinned(null)
+    if (event.key === 'Escape') {
+      setPinned(null)
+      setHover(null)
+    }
   }
 
-  const shown = pin ?? hover
+  const shown = pin ?? (hover && visible.has(hover) ? hover : null)
   const detail = shown ? byId.get(shown) : undefined
 
   return (
@@ -230,9 +236,15 @@ export function SystemMap() {
         ))}
       </div>
 
-      <figcaption className="adawy-map-panel" aria-live="polite" ref={panelRef}>
+      {/* Announce only a selection: the panel also follows hover and focus,
+          and reading a full summary for every box tabbed past talks over the
+          box names themselves. */}
+      <p className="adawy-map-sr" aria-live="polite">
+        {pin ? `${byId.get(pin)!.label} selected. Its details follow the map.` : ''}
+      </p>
+      <figcaption className="adawy-map-panel" ref={panelRef}>
         {detail ? (
-          <Detail node={detail} visible={visible} onSelect={select} />
+          <Detail node={detail} visible={visible} onSelect={(id) => select(id, { focus: true })} />
         ) : (
           <p className="adawy-map-empty">
             Point at a box to light up what it connects to, or select it to keep it here. Esc clears.

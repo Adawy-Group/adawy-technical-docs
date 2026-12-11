@@ -437,6 +437,16 @@ html.dark .adawy-checklist[data-complete='true'] .adawy-checklist-count strong {
 .adawy-map [data-planned] { --w: var(--adawy-muted); }
 html.dark .adawy-map [data-world='group'] { --w: #4ade80; }
 html.dark .adawy-map [data-world='internal'] { --w: #c4b5fd; }
+html.dark .adawy-map [data-planned] { --w: var(--adawy-muted); }
+
+.adawy-map-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .adawy-map-bar {
   display: flex;

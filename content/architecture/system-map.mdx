@@ -25,15 +25,18 @@ connection listed as text and a link to the page that explains it.
   ([the two worlds](/repositories#the-two-worlds)), so it is the first thing
   worth seeing.
 - **Dashed means decided, not built.** `apps/sites`, `apps/api`, the portals
-  and the Odoo integration are on the [roadmap](/architecture/roadmap), and
+  and the line from the backend to Odoo (Odoo itself runs today) are on the
+  [roadmap](/architecture/roadmap), and
   the dashboard's commits to `adawy-platform` wait on its go-live
   ([ADR-014](/architecture/adrs)). Drawing them dashed keeps the plan visible
   without passing it off as running code.
+- **Each app or repository also links straight to the site it serves**, so
+  selecting `apps/pack` names adawypack.com, not just Vercel.
 - **Filtering keeps the shared hosts.** Choose *Client* and Vercel stays,
   because client sites deploy there; Shopify disappears under *Group*,
   because no Group site uses it.
 - **On a phone the lines are hidden** and the lanes stack. Each box's
-  connections are still listed in full when you select it. *Why:* forty-odd
+  connections are still listed in full when you select it. *Why:* dozens of
   lines drawn across one narrow column cross each other into noise.
 
 Some boxes stand for a group, so the map stays readable: the twenty-seven

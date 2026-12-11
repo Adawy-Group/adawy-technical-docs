@@ -1,120 +1,775 @@
 {
   "lanes": [
-    { "id": "code", "label": "Repositories", "hint": "where the code lives" },
-    { "id": "build", "label": "Apps & packages", "hint": "inside adawy-platform" },
-    { "id": "runs", "label": "Runs on", "hint": "hosts and services" },
-    { "id": "live", "label": "Live", "hint": "what a visitor opens" }
+    {
+      "id": "code",
+      "label": "Repositories",
+      "hint": "where the code lives"
+    },
+    {
+      "id": "build",
+      "label": "Apps & packages",
+      "hint": "inside adawy-platform"
+    },
+    {
+      "id": "runs",
+      "label": "Runs on",
+      "hint": "hosts and services"
+    },
+    {
+      "id": "live",
+      "label": "Live",
+      "hint": "what a visitor opens"
+    }
   ],
   "nodes": [
-    { "id": "platform", "label": "adawy-platform", "lane": "code", "world": "group", "summary": "The Turborepo monorepo behind every Adawy Group brand site: thirty-one apps on eleven shared packages.", "page": "/repositories/adawy-platform" },
-    { "id": "group-links", "label": "adawy-group-links", "lane": "code", "world": "group", "summary": "The Group's own link-in-bio page, a standalone Next.js app.", "page": "/repositories/adawy-group-links" },
-    { "id": "dashboard", "label": "adawy-dashboard", "lane": "code", "world": "internal", "summary": "The content dashboard: edit a site's text and images, and publish it as one git commit. Practice mode today.", "page": "/repositories/adawy-dashboard" },
-    { "id": "sandbox", "label": "adawy-content-sandbox", "lane": "code", "world": "internal", "summary": "Where the dashboard publishes while it runs in practice mode. Deployed nowhere.", "page": "/repositories/adawy-content-sandbox" },
-    { "id": "docs", "label": "adawy-technical-docs", "lane": "code", "world": "internal", "summary": "This handbook: Nextra 4 on Next.js, deployed by Vercel's Git integration.", "page": "/repositories/adawy-technical-docs" },
-    { "id": "shop-wp", "label": "aladawy-shop-wp", "lane": "code", "world": "client", "summary": "The WordPress + WooCommerce theme and plugin that run aladawyshop.com, released as zips or single files through cPanel.", "page": "/repositories/aladawy-shop-wp" },
-    { "id": "pack-wp", "label": "aladawy-pack-wp", "lane": "code", "world": "client", "summary": "The WordPress theme that runs aladawypack.com, deployed by one script through the cPanel API.", "page": "/repositories/aladawy-pack-wp" },
-    { "id": "aladawy-shop", "label": "aladawy-shop", "lane": "code", "world": "client", "summary": "The earlier Next.js storefront, superseded by aladawy-shop-wp and kept as the reference.", "page": "/repositories/aladawy-shop" },
-    { "id": "aladawy-pack", "label": "aladawy-pack", "lane": "code", "world": "client", "summary": "The earlier Next.js build of Aladawy Pack, superseded by aladawy-pack-wp and kept as the design reference.", "page": "/repositories/aladawy-pack" },
-    { "id": "aladawy-links", "label": "aladawy-links", "lane": "code", "world": "client", "summary": "Aladawy Pack's link-in-bio page.", "page": "/repositories/aladawy-links" },
-    { "id": "shop-links", "label": "aladawy-shop-links", "lane": "code", "world": "client", "summary": "Aladawy Shop's link-in-bio page, Arabic first.", "page": "/repositories/aladawy-shop-links" },
-    { "id": "jumeira", "label": "jumeira", "lane": "code", "world": "client", "summary": "The film site for Jumeira Catering, Benghazi.", "page": "/repositories/jumeira" },
-    { "id": "zad", "label": "zad-alhkoul", "lane": "code", "world": "client", "summary": "The one-page scroll-story site for Zad Al-Hkoul.", "page": "/repositories/zad-alhkoul" },
-    { "id": "baron", "label": "baron-menu", "lane": "code", "world": "client", "summary": "Baron's QR menu: plain HTML, CSS and JS with no build.", "page": "/repositories/baron-menu" },
-    { "id": "icoffee", "label": "icoffee", "lane": "code", "world": "client", "summary": "ICOFFEE Egypt's Shopify theme, its accounts and checkout app on a Cloudflare Worker, and the store scripts.", "page": "/repositories/icoffee" },
-
-    { "id": "app-group", "label": "apps/group", "lane": "build", "world": "group", "summary": "The full Adawy Group site: a home without WebGL, /disciplines and twelve brand pages, each with its own 3D take.", "page": "/architecture/platform-architecture" },
-    { "id": "app-studio", "label": "apps/studio", "lane": "build", "world": "group", "summary": "Adawy Studio's own site, a 3D stage.", "page": "/repositories/adawy-platform" },
-    { "id": "app-software", "label": "apps/software", "lane": "build", "world": "group", "summary": "Adawy Software's own site, an operable desktop story.", "page": "/repositories/adawy-platform" },
-    { "id": "app-pack", "label": "apps/pack", "lane": "build", "world": "group", "summary": "Adawy Pack's own site: material worlds, products, a design editor and a quote.", "page": "/repositories/adawy-platform" },
-    { "id": "app-holding", "label": "27 holding apps", "lane": "build", "world": "group", "summary": "One branded screen each, every one a single createHoldingPage call on the @adawy/brand-app shell. Seventeen are on their own domains.", "page": "/guides/launch-new-brand" },
-    { "id": "packages", "label": "11 @adawy/* packages", "lane": "build", "world": "group", "summary": "tokens, ui, motion, i18n, site, brand-app, analytics, gl, mail, eslint-config and typescript-config. A change here reaches every app.", "page": "/architecture/platform-architecture" },
-    { "id": "app-sites", "label": "apps/sites", "lane": "build", "world": "group", "status": "planned", "summary": "One multi-tenant app mapping hostname to brand config, for the long tail (ADR-008). Decided, not built.", "page": "/architecture/adrs" },
-    { "id": "app-api", "label": "apps/api", "lane": "build", "world": "group", "status": "planned", "summary": "The NestJS backend: auth, business logic, the Odoo integration and background jobs (ADR-009). Phase 2.", "page": "/architecture/roadmap" },
-
-    { "id": "vercel", "label": "Vercel", "lane": "runs", "world": "infra", "summary": "Every Next.js site, one project per app. A merge to main deploys; a PR gets a preview.", "page": "/how-we-work/deployment" },
-    { "id": "cpanel", "label": "Verpex cPanel", "lane": "runs", "world": "infra", "summary": "The old host: the two Aladawy WordPress sites, DNS for most group domains, and most of the group's email.", "page": "/architecture/domains-and-email" },
-    { "id": "shopify", "label": "Shopify", "lane": "runs", "world": "infra", "summary": "ICOFFEE's store. The department builds its theme; the store stays in the client's account (ADR-016).", "page": "/repositories/icoffee" },
-    { "id": "workers", "label": "Cloudflare Workers", "lane": "runs", "world": "infra", "summary": "ICOFFEE's accounts and checkout app.", "page": "/repositories/icoffee" },
-    { "id": "github-app", "label": "GitHub App", "lane": "runs", "world": "infra", "summary": "Makes the dashboard's commits: a publish is one commit to the site's repository (ADR-014).", "page": "/repositories/adawy-dashboard" },
-    { "id": "neon", "label": "Neon Postgres", "lane": "runs", "world": "infra", "summary": "The dashboard's login store, and the only managed database the org runs today.", "page": "/architecture/systems" },
-    { "id": "resend", "label": "Resend", "lane": "runs", "world": "infra", "summary": "Form mail from send.adawygroup.com, and the dashboard's invite and reset emails.", "page": "/guides/forms-and-enquiries" },
-    { "id": "posthog", "label": "PostHog", "lane": "runs", "world": "infra", "summary": "Analytics behind a consent banner on the platform sites (@adawy/analytics).", "page": "/architecture/tech-stack" },
-    { "id": "odoo", "label": "Odoo", "lane": "runs", "world": "infra", "status": "planned", "summary": "The group's system of record. Running today; the integration with it is Phase 2.", "page": "/architecture/systems" },
-
-    { "id": "d-group", "label": "adawygroup.com", "lane": "live", "world": "group", "summary": "The group site.", "page": "/architecture/domains-and-email" },
-    { "id": "d-studio", "label": "adawystudio.com", "lane": "live", "world": "group", "summary": "Adawy Studio. The one platform site that refuses AI training.", "page": "/standards/seo" },
-    { "id": "d-software", "label": "adawysoftware.com", "lane": "live", "world": "group", "summary": "Adawy Software, live on its domain since December 2026. Every site's credit links here.", "page": "/architecture/domains-and-email" },
-    { "id": "d-pack", "label": "adawypack.com", "lane": "live", "world": "group", "summary": "Adawy Pack's full site since 6 December 2026.", "page": "/architecture/domains-and-email" },
-    { "id": "d-holding", "label": "17 brand domains", "lane": "live", "world": "group", "summary": "Print, Supplies, Marketing Solutions and Business Development since September, and thirteen more since December 2026. Ten holding apps have no domain yet.", "page": "/architecture/domains-and-email" },
-    { "id": "d-admin", "label": "admin.adawygroup.com", "lane": "live", "world": "internal", "summary": "The content dashboard, invite-only.", "page": "/repositories/adawy-dashboard" },
-    { "id": "d-docs", "label": "This handbook", "lane": "live", "world": "internal", "summary": "adawy-technical-docs.vercel.app", "page": "/" },
-    { "id": "d-shop", "label": "aladawyshop.com", "lane": "live", "world": "client", "summary": "WordPress + WooCommerce, live since 24 September 2026.", "page": "/repositories/aladawy-shop-wp" },
-    { "id": "d-alpack", "label": "aladawypack.com", "lane": "live", "world": "client", "summary": "WordPress, live since 26 September 2026.", "page": "/repositories/aladawy-pack-wp" },
-    { "id": "d-icoffee", "label": "icoffeeegypt.com", "lane": "live", "world": "client", "summary": "The Shopify store, on the department's theme since 20 October 2026.", "page": "/repositories/icoffee" },
-    { "id": "d-jumeira", "label": "jumeiracatering.com", "lane": "live", "world": "client", "summary": "Live since 13 October 2026.", "page": "/repositories/jumeira" },
-    { "id": "d-zad", "label": "zadalhkoul.com", "lane": "live", "world": "client", "summary": "Live since 29 September 2026.", "page": "/repositories/zad-alhkoul" },
-    { "id": "d-vercelapp", "label": "*.vercel.app pages", "lane": "live", "world": "client", "summary": "Sites with no domain of their own: the three link pages, Baron's menu, and the two superseded Next.js builds.", "page": "/standards/seo" },
-    { "id": "d-portals", "label": "Client & employee portals", "lane": "live", "world": "group", "status": "planned", "summary": "Phase 2 and 3: orders, assets and an AI assistant for clients; one internal home for employees.", "page": "/architecture/roadmap" }
+    {
+      "id": "platform",
+      "label": "adawy-platform",
+      "lane": "code",
+      "world": "group",
+      "summary": "The Turborepo monorepo behind every Adawy Group brand site: thirty-one apps on eleven shared packages.",
+      "page": "/repositories/adawy-platform"
+    },
+    {
+      "id": "group-links",
+      "label": "adawy-group-links",
+      "lane": "code",
+      "world": "group",
+      "summary": "The Group's own link-in-bio page, a standalone Next.js app.",
+      "page": "/repositories/adawy-group-links"
+    },
+    {
+      "id": "dashboard",
+      "label": "adawy-dashboard",
+      "lane": "code",
+      "world": "internal",
+      "summary": "The content dashboard: edit a site's text and images, and publish it as one git commit. Practice mode today.",
+      "page": "/repositories/adawy-dashboard"
+    },
+    {
+      "id": "sandbox",
+      "label": "adawy-content-sandbox",
+      "lane": "code",
+      "world": "internal",
+      "summary": "Where the dashboard publishes while it runs in practice mode. Deployed nowhere.",
+      "page": "/repositories/adawy-content-sandbox"
+    },
+    {
+      "id": "docs",
+      "label": "adawy-technical-docs",
+      "lane": "code",
+      "world": "internal",
+      "summary": "This handbook: Nextra 4 on Next.js, deployed by Vercel's Git integration.",
+      "page": "/repositories/adawy-technical-docs"
+    },
+    {
+      "id": "shop-wp",
+      "label": "aladawy-shop-wp",
+      "lane": "code",
+      "world": "client",
+      "summary": "The WordPress + WooCommerce theme and plugin that run aladawyshop.com, released as zips or single files through cPanel.",
+      "page": "/repositories/aladawy-shop-wp"
+    },
+    {
+      "id": "pack-wp",
+      "label": "aladawy-pack-wp",
+      "lane": "code",
+      "world": "client",
+      "summary": "The WordPress theme that runs aladawypack.com, deployed by one script through the cPanel API.",
+      "page": "/repositories/aladawy-pack-wp"
+    },
+    {
+      "id": "aladawy-shop",
+      "label": "aladawy-shop",
+      "lane": "code",
+      "world": "client",
+      "summary": "The earlier Next.js storefront, superseded by aladawy-shop-wp and kept as the reference.",
+      "page": "/repositories/aladawy-shop"
+    },
+    {
+      "id": "aladawy-pack",
+      "label": "aladawy-pack",
+      "lane": "code",
+      "world": "client",
+      "summary": "The earlier Next.js build of Aladawy Pack, superseded by aladawy-pack-wp and kept as the design reference.",
+      "page": "/repositories/aladawy-pack"
+    },
+    {
+      "id": "aladawy-links",
+      "label": "aladawy-links",
+      "lane": "code",
+      "world": "client",
+      "summary": "Aladawy Pack's link-in-bio page.",
+      "page": "/repositories/aladawy-links"
+    },
+    {
+      "id": "shop-links",
+      "label": "aladawy-shop-links",
+      "lane": "code",
+      "world": "client",
+      "summary": "Aladawy Shop's link-in-bio page, Arabic first.",
+      "page": "/repositories/aladawy-shop-links"
+    },
+    {
+      "id": "jumeira",
+      "label": "jumeira",
+      "lane": "code",
+      "world": "client",
+      "summary": "The film site for Jumeira Catering, Benghazi.",
+      "page": "/repositories/jumeira"
+    },
+    {
+      "id": "zad",
+      "label": "zad-alhkoul",
+      "lane": "code",
+      "world": "client",
+      "summary": "The one-page scroll-story site for Zad Al-Hkoul.",
+      "page": "/repositories/zad-alhkoul"
+    },
+    {
+      "id": "baron",
+      "label": "baron-menu",
+      "lane": "code",
+      "world": "client",
+      "summary": "Baron's QR menu: plain HTML, CSS and JS with no build.",
+      "page": "/repositories/baron-menu"
+    },
+    {
+      "id": "icoffee",
+      "label": "icoffee",
+      "lane": "code",
+      "world": "client",
+      "summary": "ICOFFEE Egypt's Shopify theme, its accounts and checkout app on a Cloudflare Worker, and the store scripts.",
+      "page": "/repositories/icoffee"
+    },
+    {
+      "id": "app-group",
+      "label": "apps/group",
+      "lane": "build",
+      "world": "group",
+      "summary": "The full Adawy Group site: a home without WebGL, /disciplines and twelve brand pages, each with its own 3D take.",
+      "page": "/architecture/platform-architecture"
+    },
+    {
+      "id": "app-studio",
+      "label": "apps/studio",
+      "lane": "build",
+      "world": "group",
+      "summary": "Adawy Studio's own site, a 3D stage.",
+      "page": "/repositories/adawy-platform"
+    },
+    {
+      "id": "app-software",
+      "label": "apps/software",
+      "lane": "build",
+      "world": "group",
+      "summary": "Adawy Software's own site, an operable desktop story.",
+      "page": "/repositories/adawy-platform"
+    },
+    {
+      "id": "app-pack",
+      "label": "apps/pack",
+      "lane": "build",
+      "world": "group",
+      "summary": "Adawy Pack's own site: material worlds, products, a design editor and a quote.",
+      "page": "/repositories/adawy-platform"
+    },
+    {
+      "id": "app-holding",
+      "label": "27 holding apps",
+      "lane": "build",
+      "world": "group",
+      "summary": "One branded screen each, every one a single createHoldingPage call on the @adawy/brand-app shell. Seventeen are on their own domains.",
+      "page": "/guides/launch-new-brand"
+    },
+    {
+      "id": "packages",
+      "label": "11 @adawy/* packages",
+      "lane": "build",
+      "world": "group",
+      "summary": "tokens, ui, motion, i18n, site, brand-app, analytics, gl, mail, eslint-config and typescript-config. A change here reaches every app.",
+      "page": "/architecture/platform-architecture"
+    },
+    {
+      "id": "app-sites",
+      "label": "apps/sites",
+      "lane": "build",
+      "world": "group",
+      "status": "planned",
+      "summary": "One multi-tenant app mapping hostname to brand config, for the long tail (ADR-008). Decided, not built.",
+      "page": "/architecture/adrs"
+    },
+    {
+      "id": "app-api",
+      "label": "apps/api",
+      "lane": "build",
+      "world": "group",
+      "status": "planned",
+      "summary": "The NestJS backend: auth, business logic, the Odoo integration and background jobs (ADR-009). Phase 2.",
+      "page": "/architecture/roadmap"
+    },
+    {
+      "id": "vercel",
+      "label": "Vercel",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "Every Next.js site, one project per app. A merge to main deploys; a PR gets a preview.",
+      "page": "/how-we-work/deployment"
+    },
+    {
+      "id": "cpanel",
+      "label": "Verpex cPanel",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "The old host: the two Aladawy WordPress sites, DNS for most group domains, and most of the group's email.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "shopify",
+      "label": "Shopify",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "ICOFFEE's store. The department builds its theme; the store stays in the client's account (ADR-016).",
+      "page": "/repositories/icoffee"
+    },
+    {
+      "id": "workers",
+      "label": "Cloudflare Workers",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "ICOFFEE's accounts and checkout app.",
+      "page": "/repositories/icoffee"
+    },
+    {
+      "id": "github-app",
+      "label": "GitHub App",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "Makes the dashboard's commits: a publish is one commit to the site's repository (ADR-014).",
+      "page": "/repositories/adawy-dashboard"
+    },
+    {
+      "id": "neon",
+      "label": "Neon Postgres",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "The dashboard's login store, and the only managed database the org runs today.",
+      "page": "/architecture/systems"
+    },
+    {
+      "id": "resend",
+      "label": "Resend",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "Form mail from send.adawygroup.com, and the dashboard's invite and reset emails.",
+      "page": "/guides/forms-and-enquiries"
+    },
+    {
+      "id": "posthog",
+      "label": "PostHog",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "Analytics behind a consent banner on the platform sites (@adawy/analytics).",
+      "page": "/architecture/tech-stack"
+    },
+    {
+      "id": "odoo",
+      "label": "Odoo",
+      "lane": "runs",
+      "world": "infra",
+      "summary": "The group's system of record. Running today; the integration with it is Phase 2.",
+      "page": "/architecture/systems"
+    },
+    {
+      "id": "d-group",
+      "label": "adawygroup.com",
+      "lane": "live",
+      "world": "group",
+      "summary": "The group site.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "d-studio",
+      "label": "adawystudio.com",
+      "lane": "live",
+      "world": "group",
+      "summary": "Adawy Studio. The one platform site that refuses AI training.",
+      "page": "/standards/seo"
+    },
+    {
+      "id": "d-software",
+      "label": "adawysoftware.com",
+      "lane": "live",
+      "world": "group",
+      "summary": "Adawy Software, live on its domain since December 2026. Every site's credit links here.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "d-pack",
+      "label": "adawypack.com",
+      "lane": "live",
+      "world": "group",
+      "summary": "Adawy Pack's full site since 6 December 2026.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "d-holding",
+      "label": "17 brand domains",
+      "lane": "live",
+      "world": "group",
+      "summary": "Print, Supplies, Marketing Solutions and Business Development since September, and thirteen more since December 2026. Ten holding apps have no domain yet.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "d-admin",
+      "label": "admin.adawygroup.com",
+      "lane": "live",
+      "world": "internal",
+      "summary": "The content dashboard, invite-only.",
+      "page": "/repositories/adawy-dashboard"
+    },
+    {
+      "id": "d-docs",
+      "label": "This handbook",
+      "lane": "live",
+      "world": "internal",
+      "summary": "adawy-technical-docs.vercel.app",
+      "page": "/"
+    },
+    {
+      "id": "d-shop",
+      "label": "aladawyshop.com",
+      "lane": "live",
+      "world": "client",
+      "summary": "WordPress + WooCommerce, live since 24 September 2026.",
+      "page": "/repositories/aladawy-shop-wp"
+    },
+    {
+      "id": "d-alpack",
+      "label": "aladawypack.com",
+      "lane": "live",
+      "world": "client",
+      "summary": "WordPress, live since 26 September 2026.",
+      "page": "/repositories/aladawy-pack-wp"
+    },
+    {
+      "id": "d-icoffee",
+      "label": "icoffeeegypt.com",
+      "lane": "live",
+      "world": "client",
+      "summary": "The Shopify store, on the department's theme since 20 October 2026.",
+      "page": "/repositories/icoffee"
+    },
+    {
+      "id": "d-jumeira",
+      "label": "jumeiracatering.com",
+      "lane": "live",
+      "world": "client",
+      "summary": "Live since 13 October 2026.",
+      "page": "/repositories/jumeira"
+    },
+    {
+      "id": "d-zad",
+      "label": "zadalhkoul.com",
+      "lane": "live",
+      "world": "client",
+      "summary": "Live since 29 September 2026.",
+      "page": "/repositories/zad-alhkoul"
+    },
+    {
+      "id": "d-vercelapp",
+      "label": "*.vercel.app pages",
+      "lane": "live",
+      "world": "client",
+      "summary": "Sites with no domain of their own: the three link pages, Baron's menu, and the two superseded Next.js builds.",
+      "page": "/standards/seo"
+    },
+    {
+      "id": "d-portals",
+      "label": "Client & employee portals",
+      "lane": "live",
+      "world": "group",
+      "status": "planned",
+      "summary": "Phase 2 and 3: orders, assets and an AI assistant for clients; one internal home for employees.",
+      "page": "/architecture/roadmap"
+    }
   ],
   "edges": [
-    { "from": "platform", "to": "app-group", "kind": "contains" },
-    { "from": "platform", "to": "app-studio", "kind": "contains" },
-    { "from": "platform", "to": "app-software", "kind": "contains" },
-    { "from": "platform", "to": "app-pack", "kind": "contains" },
-    { "from": "platform", "to": "app-holding", "kind": "contains" },
-    { "from": "platform", "to": "packages", "kind": "contains" },
-    { "from": "platform", "to": "app-sites", "kind": "contains", "status": "planned" },
-    { "from": "platform", "to": "app-api", "kind": "contains", "status": "planned" },
-    { "from": "packages", "to": "app-group", "kind": "uses" },
-    { "from": "packages", "to": "app-studio", "kind": "uses" },
-    { "from": "packages", "to": "app-software", "kind": "uses" },
-    { "from": "packages", "to": "app-pack", "kind": "uses" },
-    { "from": "packages", "to": "app-holding", "kind": "uses" },
-    { "from": "packages", "to": "posthog", "kind": "uses" },
-    { "from": "packages", "to": "resend", "kind": "uses" },
-
-    { "from": "app-group", "to": "vercel", "kind": "deploys" },
-    { "from": "app-studio", "to": "vercel", "kind": "deploys" },
-    { "from": "app-software", "to": "vercel", "kind": "deploys" },
-    { "from": "app-pack", "to": "vercel", "kind": "deploys" },
-    { "from": "app-holding", "to": "vercel", "kind": "deploys" },
-    { "from": "app-sites", "to": "vercel", "kind": "deploys", "status": "planned" },
-    { "from": "app-api", "to": "odoo", "kind": "uses", "status": "planned" },
-    { "from": "app-api", "to": "d-portals", "kind": "serves", "status": "planned" },
-
-    { "from": "dashboard", "to": "vercel", "kind": "deploys" },
-    { "from": "dashboard", "to": "neon", "kind": "uses" },
-    { "from": "dashboard", "to": "resend", "kind": "uses" },
-    { "from": "dashboard", "to": "github-app", "kind": "uses" },
-    { "from": "github-app", "to": "sandbox", "kind": "publishes" },
-    { "from": "github-app", "to": "platform", "kind": "publishes", "status": "planned" },
-    { "from": "docs", "to": "vercel", "kind": "deploys" },
-    { "from": "group-links", "to": "vercel", "kind": "deploys" },
-    { "from": "aladawy-links", "to": "vercel", "kind": "deploys" },
-    { "from": "shop-links", "to": "vercel", "kind": "deploys" },
-    { "from": "aladawy-shop", "to": "vercel", "kind": "deploys" },
-    { "from": "aladawy-pack", "to": "vercel", "kind": "deploys" },
-    { "from": "jumeira", "to": "vercel", "kind": "deploys" },
-    { "from": "zad", "to": "vercel", "kind": "deploys" },
-    { "from": "baron", "to": "vercel", "kind": "deploys" },
-    { "from": "shop-wp", "to": "cpanel", "kind": "deploys" },
-    { "from": "pack-wp", "to": "cpanel", "kind": "deploys" },
-    { "from": "icoffee", "to": "shopify", "kind": "deploys" },
-    { "from": "icoffee", "to": "workers", "kind": "deploys" },
-
-    { "from": "vercel", "to": "d-group", "kind": "serves" },
-    { "from": "vercel", "to": "d-studio", "kind": "serves" },
-    { "from": "vercel", "to": "d-software", "kind": "serves" },
-    { "from": "vercel", "to": "d-pack", "kind": "serves" },
-    { "from": "vercel", "to": "d-holding", "kind": "serves" },
-    { "from": "vercel", "to": "d-admin", "kind": "serves" },
-    { "from": "vercel", "to": "d-docs", "kind": "serves" },
-    { "from": "vercel", "to": "d-jumeira", "kind": "serves" },
-    { "from": "vercel", "to": "d-zad", "kind": "serves" },
-    { "from": "vercel", "to": "d-vercelapp", "kind": "serves" },
-    { "from": "cpanel", "to": "d-shop", "kind": "serves" },
-    { "from": "cpanel", "to": "d-alpack", "kind": "serves" },
-    { "from": "shopify", "to": "d-icoffee", "kind": "serves" },
-    { "from": "workers", "to": "d-icoffee", "kind": "serves" }
+    {
+      "from": "platform",
+      "to": "app-group",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "app-studio",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "app-software",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "app-pack",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "app-holding",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "packages",
+      "kind": "contains"
+    },
+    {
+      "from": "platform",
+      "to": "app-sites",
+      "kind": "contains",
+      "status": "planned"
+    },
+    {
+      "from": "platform",
+      "to": "app-api",
+      "kind": "contains",
+      "status": "planned"
+    },
+    {
+      "from": "packages",
+      "to": "app-group",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "app-studio",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "app-software",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "app-pack",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "app-holding",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "posthog",
+      "kind": "uses"
+    },
+    {
+      "from": "packages",
+      "to": "resend",
+      "kind": "uses"
+    },
+    {
+      "from": "app-group",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "app-studio",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "app-software",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "app-pack",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "app-holding",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "app-sites",
+      "to": "vercel",
+      "kind": "deploys",
+      "status": "planned"
+    },
+    {
+      "from": "app-api",
+      "to": "odoo",
+      "kind": "uses",
+      "status": "planned"
+    },
+    {
+      "from": "app-api",
+      "to": "d-portals",
+      "kind": "serves",
+      "status": "planned"
+    },
+    {
+      "from": "dashboard",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "dashboard",
+      "to": "neon",
+      "kind": "uses"
+    },
+    {
+      "from": "dashboard",
+      "to": "resend",
+      "kind": "uses"
+    },
+    {
+      "from": "dashboard",
+      "to": "github-app",
+      "kind": "uses"
+    },
+    {
+      "from": "github-app",
+      "to": "sandbox",
+      "kind": "publishes"
+    },
+    {
+      "from": "github-app",
+      "to": "platform",
+      "kind": "publishes",
+      "status": "planned"
+    },
+    {
+      "from": "docs",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "group-links",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "aladawy-links",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "shop-links",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "aladawy-shop",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "aladawy-pack",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "jumeira",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "zad",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "baron",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "shop-wp",
+      "to": "cpanel",
+      "kind": "deploys"
+    },
+    {
+      "from": "pack-wp",
+      "to": "cpanel",
+      "kind": "deploys"
+    },
+    {
+      "from": "icoffee",
+      "to": "shopify",
+      "kind": "deploys"
+    },
+    {
+      "from": "icoffee",
+      "to": "workers",
+      "kind": "deploys"
+    },
+    {
+      "from": "vercel",
+      "to": "d-group",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-studio",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-software",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-pack",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-holding",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-admin",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-docs",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-jumeira",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-zad",
+      "kind": "serves"
+    },
+    {
+      "from": "vercel",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "cpanel",
+      "to": "d-shop",
+      "kind": "serves"
+    },
+    {
+      "from": "cpanel",
+      "to": "d-alpack",
+      "kind": "serves"
+    },
+    {
+      "from": "shopify",
+      "to": "d-icoffee",
+      "kind": "serves"
+    },
+    {
+      "from": "workers",
+      "to": "d-icoffee",
+      "kind": "serves"
+    },
+    {
+      "from": "app-group",
+      "to": "d-group",
+      "kind": "serves"
+    },
+    {
+      "from": "app-studio",
+      "to": "d-studio",
+      "kind": "serves"
+    },
+    {
+      "from": "app-software",
+      "to": "d-software",
+      "kind": "serves"
+    },
+    {
+      "from": "app-pack",
+      "to": "d-pack",
+      "kind": "serves"
+    },
+    {
+      "from": "app-holding",
+      "to": "d-holding",
+      "kind": "serves"
+    },
+    {
+      "from": "dashboard",
+      "to": "d-admin",
+      "kind": "serves"
+    },
+    {
+      "from": "docs",
+      "to": "d-docs",
+      "kind": "serves"
+    },
+    {
+      "from": "shop-wp",
+      "to": "d-shop",
+      "kind": "serves"
+    },
+    {
+      "from": "pack-wp",
+      "to": "d-alpack",
+      "kind": "serves"
+    },
+    {
+      "from": "icoffee",
+      "to": "d-icoffee",
+      "kind": "serves"
+    },
+    {
+      "from": "jumeira",
+      "to": "d-jumeira",
+      "kind": "serves"
+    },
+    {
+      "from": "zad",
+      "to": "d-zad",
+      "kind": "serves"
+    },
+    {
+      "from": "group-links",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "aladawy-links",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "shop-links",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "baron",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "aladawy-shop",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "aladawy-pack",
+      "to": "d-vercelapp",
+      "kind": "serves"
+    }
   ]
 }
