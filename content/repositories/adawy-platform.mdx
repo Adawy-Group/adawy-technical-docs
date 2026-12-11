@@ -1,6 +1,6 @@
 ---
 title: adawy-platform
-description: The Turborepo monorepo behind every Adawy Group brand site — thirty-one apps, ten shared packages, the commands, CI, and where the deep mechanics are documented.
+description: The Turborepo monorepo behind every Adawy Group brand site — thirty-one apps, eleven shared packages, the commands, CI, and where the deep mechanics are documented.
 tags: ['Group work', 'Monorepo', 'Next.js 16']
 ---
 
@@ -30,28 +30,29 @@ Private · Turborepo + pnpm 12.16.1 · Node 24 · TypeScript
 ```
 apps/
 ├── group/      Adawy Group  → adawygroup.com  (the full site, en/ar/fr)
-│   ├── app/         routes only: /, /about, /careers, /contact, /ecosystem, /ecosystem/[brand] (+ md/, og/)
-│   ├── features/    one per thing a visitor can point at (hero, brands, careers, stage, …)
+│   ├── app/         routes only: /, /about, /careers, /contact, /disciplines, /disciplines/[brand] (+ md/, og/)
+│   ├── features/    one per thing a visitor can point at (home, disciplines, brands, careers, …)
 │   │                each is components/ + scene/ (three.js) + lib/ (pure)
-│   └── platform/    app-wide machinery: chrome, scroll, gl, mail, perf, sound, seo, …
+│   └── platform/    app-wide machinery: chrome, scroll, gl, lens, mail, perf, seo, …
 ├── studio/     Adawy Studio                → adawystudio.com, a 3D stage: home, about, work,
 │                                             services, contact, careers (en/ar)
-├── software/   Adawy Software              → adawysoftware.com (parked; served on
-│                                             its Vercel address), the desktop story (en/ar)
+├── software/   Adawy Software              → adawysoftware.com, the desktop story (en/ar)
 ├── pack/       Adawy Pack                  → adawypack.com, packaging of every kind: a 3D scroll
 │                                             story, material worlds, products, quote (en/ar)
 ├── print/      Adawy Print                 → adawyprint.com, holding page (en/ar)
 ├── supplies/   Adawy Supplies              → adawysupplies.com, holding page (en/ar)
 ├── marketing/  Adawy Marketing Solutions   → adawymarketingsolutions.com, holding page (en/ar)
 ├── bizdev/     Adawy Business Development  → adawybusinessdevelopment.com, holding page (en/ar)
-└── it/ … manufacturer/                     23 glyph-brand holding pages, no domain yet (en/ar)
+└── it/ … manufacturer/                     23 glyph-brand holding pages, 13 on their own domain (en/ar)
 
 packages/
+├── tokens/             @adawy/tokens     every brand colour as typed hex, the generated palette and brand CSS
+│                                         (ADR-017); the only place a brand colour is written
 ├── ui/                 @adawy/ui         shadcn primitives, the theme slots, the CSSProperties typing; ours to edit
 ├── motion/             @adawy/motion     GSAP (+ SplitText, ScrambleText) + Lenis, registered once; useInView
 ├── i18n/               @adawy/i18n       locale list, direction, next-intl helpers
 ├── site/               @adawy/site       identity, routes, hreflang, robots, sitemap, proxy, next-config helpers,
-│                                         the group's JSON-LD and software credit, test helpers
+│                                         the group's JSON-LD, the software credit and its link, test helpers
 ├── brand-app/          @adawy/brand-app  the brand-app shell: layout, page, holding page, fonts, holding.css,
 │                                         BrandMark, entrances, icon bake
 ├── analytics/          @adawy/analytics  PostHog behind a consent banner, for every app
@@ -79,7 +80,7 @@ much is bespoke:
 | Mark and entrance | Bespoke, animated per app; the copy and footer entrance is shared (`@adawy/brand-app/copy-entrance.css`) | The designer's glyph, drawn by `BrandMark`, with the shared bloom entrance (`@adawy/brand-app/entrance.css`) |
 | Shell | `@adawy/brand-app` (since 2026-11-08, #394) | `@adawy/brand-app` |
 | Contrast | Measured by hand and recorded in the app's `globals.css` | A test in `lib/brand/<app>-mark.test.ts` pins the pair at 4.5:1 |
-| Domain | Each has one, and is indexed | None yet, so every deployment is `noindex` |
+| Domain | Each has one, and is indexed | Thirteen have one since December 2026 (advertising, financial, fnb, innovation, invest, it, law-firm, plast, production, radio, security, shop, tv); the other ten are `noindex` on every deployment |
 
 The shared entrance is CSS rather than GSAP because a JS timeline cannot
 start until hydration, so a prerendered page would paint finished and then
@@ -87,10 +88,11 @@ jump back to the start. All thirty-one are real
 apps with real Vercel deploys, which is why a change to `packages/ui` verifies
 and deploys every one of them rather than one.
 
-**A holding app is not a group brand page.** adawygroup.com has thirteen
-company pages under `/ecosystem` (the six flagships plus Software, Private
-Label, Production, Media Production, Events, AI and Law Firm). Seventeen of
-the glyph brands have an app and no group page yet. The two lists are
+**A holding app is not a group brand page.** adawygroup.com has twelve
+company pages under `/disciplines` (the six flagships plus Software,
+Production, Media Production, Events, AI and Law Firm; the section was
+`/ecosystem` until #487, and Private Label's page left with that change).
+Eighteen of the glyph brands have an app and no group page. The two lists are
 maintained separately (`BRAND_PAGES` in the group app, the `apps/` folder and
 the deploy map for the apps), so adding a brand to one does not add it to the
 other.
@@ -126,10 +128,10 @@ Action that really emails the team (zod, a honeypot, a rate limit and BotID,
 sent through `@adawy/mail`). The same company is also a plain server-rendered
 page under the story, and a browser without JavaScript or a real GPU gets only
 that, because PageSpeed renders without a GPU and a 3D room drawn on the CPU
-freezes the main thread. Its `PRODUCTION_HOST` names adawysoftware.com, but
-that domain is still parked at the registrar, so the site is served on its
-Vercel address, which is `noindex` like any host that is not the production
-one.
+freezes the main thread. It has served adawysoftware.com since December
+2026, and every "Designed & developed by Adawy Software" credit, on the group
+footer and on every brand and client site, now links there (`softwareUrl`
+in `@adawy/site`, #496).
 
 **`pack` is Adawy Pack's own site.** It replaced the holding page at
 adawypack.com on 2026-12-06 (#455), after a build that began on 2026-11-24
@@ -214,7 +216,7 @@ Planned but not built: `apps/sites` (the multi-tenant long tail,
 | | Version (Dec 2026) |
 | --- | --- |
 | Runtime | Node 24 (`engines: 24.x`) |
-| Framework | Next.js 16.5.0, React 19.3.1, next-intl 4 |
+| Framework | Next.js 16.5.1, React 19.3.1, next-intl 4 |
 | Language | TypeScript 7 (`tsc`) side by side with TypeScript 6, which typescript-eslint and Next still load as an API |
 | Styling | Tailwind CSS 4.3, shadcn 4 on Base UI 1.9, Hugeicons |
 | Motion & 3D | GSAP 3.15 + Lenis 1.3 (`@adawy/motion`), three.js 0.187, Rapier 0.21; `studio` adds matter-js and MediaPipe, `pack` matter-js and a QR encoder (`uqr`) |
@@ -250,7 +252,12 @@ pnpm turbo dev --filter=group    # http://localhost:3000 → redirects to /en
 # what CI gates on
 pnpm turbo lint typecheck test build
 pnpm format:check
+pnpm knip                        # unused files, exports and dependencies
 pnpm --filter group a11y:check   # needs a running `pnpm --filter group start`
+
+# a change that should look the same (needs a build; scripts/visual/README.md)
+pnpm visual:baseline <app>       # on main
+pnpm visual:compare <app>        # on your branch
 ```
 
 `--filter=group` scopes a task to one app. Each workspace is named after its
@@ -258,6 +265,14 @@ folder under `apps/` (`group`, `studio`, `pack`, `law-firm`,
 `media-production`, …), plus the `@adawy/*` packages. A full
 `pnpm turbo build` builds thirty-one Next.js apps; on a laptop, filter to the
 apps you touched and let `--affected` or CI cover the rest.
+
+**knip fails CI on dead code** (since 9 December 2026, `knip.jsonc`): an
+export, file or dependency nothing uses. Delete it rather than silence it.
+That check is how ADR-017 keeps `@adawy/tokens` from rotting the way
+`@adawy/design` did. **`scripts/visual` is a screenshot-parity harness**
+(Playwright, `en` and `ar`, 390 and 1440 wide, motion off, canvases
+masked; a shot fails past 0.2% of pixels changed). Run it by hand for a
+refactor that must not change how a page looks; CI does not run it.
 
 Running a single test means working inside the app:
 
@@ -375,13 +390,13 @@ sitemap, and it only turns them on for the production deployment serving that
 host, so previews stay `noindex`. `isIndexableDeploy` in `@adawy/site` makes
 that decision for both the site identity and the `next.config` headers
 (`parseMailEnv` in `@adawy/mail` makes the same check for the mail
-settings), so the `X-Robots-Tag` and the page can never disagree. Eight apps
-name one: `group`, `studio`,
-`software`, `pack`, `print`, `supplies`, `marketing` and `bizdev`. The
-twenty-three glyph holding apps are `null`, so every one of their deployments
-is `noindex` until it gets a domain. A named host that does not serve the app
-yet has the same effect: adawysoftware.com is parked, so no `software`
-deployment is indexed until its DNS points at Vercel. adawybusinessdevelopment.com's DNS is on Cloudflare, not on
+settings), so the `X-Robots-Tag` and the page can never disagree.
+Twenty-one apps name one: the eight sites with a domain since autumn
+(`group`, `studio`, `software`, `pack`, `print`, `supplies`,
+`marketing`, `bizdev`) and, since #496 on 11 December 2026, thirteen glyph
+holding apps. The other ten are `null`, so every one of their deployments
+is `noindex` until it gets a domain. A named host that does not serve the
+app yet has the same effect, so name it only once its DNS points at Vercel. adawybusinessdevelopment.com's DNS is on Cloudflare, not on
 Verpex with the other brand domains, so look there when it misbehaves: its
 live `robots.txt`, for one, starts with a block list Cloudflare adds in front
 of the app's own. Every
@@ -392,13 +407,16 @@ emitted on every deploy, so the glyph brands without a domain published it
 with a preview or `localhost` origin, and `bizdev`, which passed no site URL,
 had neither the JSON-LD nor the group link. The group's brand pages link out through each brand's `site` in
 `BRAND_PAGES` (#297), and that field stays `null` until the brand has a live
-domain (Software's included, while adawysoftware.com is parked), which hides
-the hero's "Visit site" pill (#328): a link to a `noindex` `*.vercel.app`
-page sends visitors somewhere search engines are told to ignore. The eight
-apps that name a domain serve two files from `public/`, the same in each: the
+domain, which hides the hero's "Visit site" pill (#328): a link to a `noindex` `*.vercel.app`
+page sends visitors somewhere search engines are told to ignore. The
+Disciplines menu goes further: a company with a live domain and no group page
+opens its domain directly (#496). The eight original apps with a domain serve
+two files from `public/`, the same in each: the
 IndexNow key, so a changed page can be pushed to search engines instead of
 waiting for a crawl, and the Search Console ownership file, which proves the
-site to Google (`software`'s wait for its domain). Ownership is a file rather
+site to Google. The thirteen glyph apps that reached their domains in
+December do not have them yet, so they get no IndexNow ping and no Search
+Console property until the files are copied in. Ownership is a file rather
 than a meta tag because one file name serves every site of an account, and the
 language redirect on `/` cannot get in its way. **Never delete it or let a
 redirect catch it:** Google fetches it again from time to time, and when it
@@ -417,11 +435,14 @@ because Next sends the headers of every rule that matches.
 
 **robots.txt is a route handler, not `robots.ts`.** `@adawy/site` writes it by
 hand because Next's `MetadataRoute.Robots` cannot emit the `Content-Signal:`
-line. The signals say search and answer-time quoting are allowed and training
-is not, because the pages carry commissioned photography and brand copy. Since
-2026-09-24 each training crawler that ignores Content Signals also gets its own
-`Disallow` (today GPTBot, ClaudeBot, CCBot and Applebot-Extended).
-Google-Extended left that list on 2026-12-06 (#464), because Google uses the
+line. **Since 2026-12-11 (#497) the default allows everything, AI training
+included** (`ai-train=yes`, and no crawler named), because being known to AI
+models is now the goal. **Studio opts out**: its route keeps `ai-train=no`,
+and with it the `Disallow` for each training crawler that ignores Content
+Signals (GPTBot, ClaudeBot, CCBot and Applebot-Extended), because its
+portfolio is commissioned client photography whose rights may sit with the
+client. From 2026-09-24 until #497 every site sent that block.
+Google-Extended left the list on 2026-12-06 (#464), because Google uses the
 one token for Gemini's training and for its live answers, so blocking it also
 kept every site out of Gemini's answers. The sitemaps list `x-default` beside
 each language and carry no `lastmod`, because the only date to hand was the
@@ -496,12 +517,13 @@ imports `features/`, a feature reaches another only through its barrel,
 `apps/group/eslint.config.js` generates the `no-restricted-imports` blocks, so
 CI fails on a breach instead of waiting for a reviewer to notice.
 
-**The home page is one WebGL canvas.** Every 3D element on adawygroup.com's
-home page, from the entrance field to the Why-Choose crystal, is a pass on a
-single `three.js` context, driven by scroll through a strict
-driver → channel → stage split. Each of the thirteen brand pages plays its own
-3D take through the same canvas host, and ten of them are built on one
-`createScrollScene` factory. Do not add a second host — see
+**The home page has no WebGL** since #489 (2026-12-10): plain
+server-rendered sections with CSS scroll-driven motion, and no sound anywhere
+on the site. The 3D that is left (each of the twelve brand pages' takes, the
+About stage, the Disciplines physics pit, the careers lanyard) mounts through
+one canvas host, driven by scroll through a strict driver → channel → stage
+split, and nine of the brand takes are built on one `createScrollScene`
+factory. Do not add a second host — see
 [Platform Architecture](/architecture/platform-architecture).
 
 **Every WebGL renderer is made and freed through `@adawy/gl`.**
@@ -573,7 +595,7 @@ broke it.
 | File | Covers |
 | ---- | ------ |
 | `docs/pitfalls.md` | The bug ledger — read before your first scroll take |
-| `docs/stage.md` | The one canvas and the driver → channel → stage split |
+| `docs/stage.md` | The one canvas and the driver → channel → stage split (its "main stage" section predates #489 and still describes the removed home stage) |
 | `docs/perf.md` | The `full`/`lite` tier governor, what a new effect owes it, and how to measure a page |
 | `docs/shipping.md` | What is tracked, what is generated, what never ships, and the IndexNow and Search Console files |
 
@@ -651,7 +673,9 @@ flowchart LR
   less than was asked. The deploy job refuses a hand run from any other
   branch, which would ship unmerged code to production (#327).
 - **`LIVE` lists the launched apps**: group, studio, pack, print, supplies,
-  marketing and bizdev. Launching an app is adding its name, and forgetting to
+  marketing and bizdev. On 11 December 2026 it had not caught up with the
+  fourteen apps that reached their domains that week (Software among them),
+  so those ship only by hand runs until they are added. Launching an app is adding its name, and forgetting to
   is silent: the site simply stops getting deploys on merge. `LIVE` replaced
   the `HELD` list (#453, #474): an app not in it is never shipped by a push,
   which covers a domain that still serves a holding page. A hand run can ship

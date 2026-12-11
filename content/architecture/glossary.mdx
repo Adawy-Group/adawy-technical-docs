@@ -15,26 +15,20 @@ words mean**. The layout rule is one sentence:
 
 | You are looking at…                          | It lives in                     |
 | -------------------------------------------- | ------------------------------- |
-| `/` hero (entrance count, copy, CTA)         | `features/hero`                 |
-| `/` persistent 3D world (crane, entrance field, mark, crystal) | `features/stage` — one feature on purpose: its objects travel across sections |
-| `/` "Why choose us"                          | `features/why-choose`           |
-| `/` legacy & growth timeline                 | `features/timeline`             |
-| `/` ecosystem card-belt section              | `features/ecosystem-belt`       |
-| `/` stats arc-gauges                         | `features/stats`                |
+| `/` home (the drawn mark, counting stats, discipline and company cards, process, sky) | `features/home`: plain HTML and CSS scroll-driven motion, no WebGL since #489 |
 | `/` partners logo wall                       | `features/partners`             |
-| `/` scroll through-line indicator            | `features/story-line`           |
-| `/ecosystem` page (physics hero + relay takes) | `features/ecosystem`          |
-| `/ecosystem/<brand>` pages (thirteen companies, one 3D take each, Selected Work) | `features/brands` |
+| `/disciplines` page (physics-pit hero, sector explorer, phases timeline, works strip) | `features/disciplines` (was `features/ecosystem` until #487) |
+| `/disciplines/<brand>` pages (twelve companies, one 3D take each, Selected Work) | `features/brands` |
 | `/about` (cube, founder, values)             | `features/about`                |
+| `/careers` (badge on a lanyard, application form) | `features/careers`         |
 | `/contact` (glass arrow, inquiry form)       | `features/contact`              |
-| Sound toggle / equalizer chip                | `features/sound` (UI only — the engine is `platform/sound`) |
-| Splash preloader                             | `features/preloader`            |
-| Install prompt and service worker            | `features/pwa`                  |
+| Splash preloader (every page)                | `features/preloader`            |
 | PWA install prompt + service worker          | `features/pwa`                  |
-| Header, footer, nav, mobile menu             | `platform/chrome`               |
+| Header, footer, nav, Disciplines menu, mobile menu | `platform/chrome`         |
 
-Machinery: `platform/scroll` (scrub drivers, take writers, journey profiles,
-the anchors registry), `platform/sound` (the audio engine), `platform/gl`
+Machinery: `platform/scroll` (scrub drivers, stage writers, progress
+channels, the anchors registry), `platform/lens` (the lens engine, pause flag
+and motion toggle the brand pages and the Disciplines page share), `platform/gl`
 (canvas host, scene host, the scroll-scene factory, `lazyStage`; the
 renderer and frame policy themselves are `@adawy/gl`), `platform/scene` (shared three.js:
 light rig, studio env, geometry utils), `platform/seo`, `platform/brand`
@@ -43,7 +37,8 @@ light rig, studio env, geometry utils), `platform/seo`, `platform/brand`
 signals), `platform/math`, `platform/tokens`, `platform/ui` (ActionButton,
 popup surface), `platform/transition`, `platform/backdrop`, `platform/tilt`,
 `platform/invite`, `platform/haptics`, `platform/color`, `platform/env`,
-`platform/markdown`.
+`platform/markdown`, `platform/mail`, `platform/analytics`. The
+site's sound engine and its toggle were removed with the WebGL home (#489).
 
 ## The boundary law
 
@@ -56,33 +51,30 @@ popup surface), `platform/transition`, `platform/backdrop`, `platform/tilt`,
 
 Enforced by generated `no-restricted-imports` blocks in
 `apps/group/eslint.config.js`. If two features need the same pure module, it
-is platform by definition — move it. That is how `platform/scroll` and
-`platform/sound` came to exist.
+is platform by definition — move it. That is how `platform/scroll` came to
+exist, and why the lens engine moved to `platform/lens` once the Disciplines
+page needed it too (#492).
 
 ## The film vocabulary
 
 The site is built like a production, and the code speaks that language:
 
-- **stage** — a persistent WebGL world behind the DOM. The home stage carries
-  the crane, coins, mark and crystal across sections.
+- **stage** — a persistent WebGL world behind the DOM. The About page has
+  one; the home page had one until #489 replaced it with plain HTML.
 - **scene** — the three.js layer of a feature (`features/<f>/scene`), built
   by a `create-*` factory returning a handle with `dispose()`.
-- **take** — one continuous scroll-driven shot (the coin ring recede, the
+- **take** — one continuous scroll-driven shot (the
   cube solve, the fold of the burger box).
 - **driver** — the component wiring scroll progress to a take
   (`*-scroll-driver.tsx`, all built on `useScrubDriver`).
 - **writer** — the style-writing cache behind a take; each take owns its
   writer so hand-offs invalidate cleanly.
-- **journey** — the home page's composed scroll choreography; per-section
-  profiles live in `platform/scroll`.
-- **beat / cue** — a visible moment inside a take, and the sound fired where
-  that motion starts.
+- **journey** — a page's composed scroll choreography across sections (the
+  About cube's, in `features/about/lib`).
+- **beat / cue** — a visible moment inside a take.
 - **closer** — the final section of a page, film-credits sense.
-- **belt** — the home ecosystem section's card conveyor.
-- **relay** — the `/ecosystem` page's ball-passes-the-baton choreography
-  (an internal take name — the *feature* is named `ecosystem`).
+- **relay** — the `/disciplines` phases timeline's ball-passes-the-baton
+  choreography (an internal take name — the *feature* is named `disciplines`).
 - **chrome** — the persistent shell around pages: header, nav, footer.
 - **invite** — the proximity affordance that makes an interactive 3D toy
   beckon (`platform/invite`: invite-gate + lean).
-- **latch** — a scroll trigger armed with a dead-band so it fires once,
-  forward-only (`platform/sound/latch`).

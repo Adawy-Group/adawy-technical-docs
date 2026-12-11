@@ -24,8 +24,8 @@ A brand can be on the platform in two places, and they are added separately:
 
 | | Its own app | Its group brand page |
 | --- | --- | --- |
-| Where | `apps/<brand>`, on the brand's own domain | `/ecosystem/<brand>` on adawygroup.com |
-| What it is today | A holding page (thirty-one apps, twenty-seven of them holding pages) | One of thirteen company pages, each with its own 3D take |
+| Where | `apps/<brand>`, on the brand's own domain | `/disciplines/<brand>` on adawygroup.com |
+| What it is today | A holding page (thirty-one apps, twenty-seven of them holding pages) | One of twelve company pages, each with its own 3D take |
 | Built from | `createHoldingPage` from `@adawy/brand-app`, on `@adawy/site` | One entry in `BRAND_PAGES` in `apps/group` |
 | Adding one | [Steps 1–4](#the-workflow) | [Step 5](#the-workflow) |
 
@@ -149,8 +149,12 @@ custom sections, or bespoke motion?**
    `[data-brand]` block in `globals.css`, a brand pattern and a
    `BrandPages.<key>` message tree in en, ar **and fr**, plus the company's
    colour and name in `platform/brand/lib/brand-colors.ts`. The brand
-   patterns and the Ecosystem menu's sector map are full records over the
-   companies, so the build names the company if either is missing. Leave the entry's `site` as
+   patterns are a full record over the companies, so the build names the
+   company if one is missing. The Disciplines menu is the SEO team's sheet
+   (`platform/chrome/lib/disciplines-menu.ts`): a company is in it only if
+   the sheet lists it, and it links to the new page the moment `BRAND_PAGES`
+   has the entry. A company with a live domain but no page goes in that
+   file's `DOMAINS` map instead, so the menu opens its site. Leave the entry's `site` as
    `null` until step 4 is done: a `null` site hides "Visit site", so the
    group never links visitors to a placeholder. The page's 3D take is real
    design work; read [Platform Architecture](/architecture/platform-architecture)

@@ -181,7 +181,8 @@ refinements made while building. The rules that matter most:
 14. **Adawy Software is credited, the store is the owner.** The `publisher`
     meta tag, the plugin's and the theme's `Author`, and a footer line
     ("Designed & developed by Adawy Software", the name kept in Latin in both
-    languages) name the department's company; the JSON-LD still names Aladawy
+    languages, linking to adawysoftware.com in the page's language) name the
+    department's company; the JSON-LD still names Aladawy
     Shop as the site's owner. *Why:* it is the signature on every site the
     department builds — authorship, not ownership.
 
@@ -388,9 +389,30 @@ blocks wp-admin and the Softaculous sign-on on this host, so the first switch
 ran with the site up for about fifteen minutes. Use WP Toolkit's maintenance
 mode, which lets admins through, or accept the window.
 
-The repo does not yet record a procedure for a **later** code release. The
-safe reading of the above is steps 1, 2, 5 and 11: backups, zips, upload,
-checks — built from `main`. The migration is **not** run again.
+### A later release: single files with `bin/deploy-files.sh`
+
+For a change to a few files, the repo has had a script since
+9 December 2026: `sh bin/deploy-files.sh <base-ref> <repo-path>…`. It
+uploads each file **as committed on `origin/main`** through a cPanel session
+(the account has no SSH), with the WHM token from `.secrets/`.
+
+- **Live is checked before it is overwritten.** Each live copy is downloaded
+  first and must equal the file at `<base-ref>`, the version you believe is
+  live. If any differs, nothing is uploaded. *Why:* live has drifted (a hand
+  edit, or a release nobody recorded), and uploading would either discard that
+  change or ship more than you meant.
+- **Every file is checked before any is uploaded**, so one drifted file stops
+  the whole run before it touches live. (An upload that fails midway can still
+  leave some files new and some old; the backup below covers that.)
+- **Rollback is the backup it keeps:** the live copies are saved under
+  `bin/.backup/<time>/` (git-ignored), and you re-upload them with cPanel's
+  File Manager.
+
+The credit link's move to adawysoftware.com is on live (checked on
+11 December 2026), and it is the script's own usage example. For a
+release that touches many files or needs the migration, the full sequence above still applies; the safe
+reading of it is steps 1, 2, 5 and 11 (backups, zips, upload, checks) built
+from `main`. The migration is **not** run again.
 
 ## Current state
 

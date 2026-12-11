@@ -33,8 +33,9 @@ asks to be in search results. A site that is not indexed is closed on purpose.
 | adawystudio.com | Next.js (platform) | Yes | Organization, WebSite | Yes |
 | adawyprint.com, adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
 | adawybusinessdevelopment.com | Next.js (platform) | Yes | Organization | No |
-| Adawy Software | Next.js (platform) | No: adawysoftware.com still shows a parking page | Organization, WebSite | Yes |
-| 23 brand holding pages (AI, Farm, HR, Radio and the rest) | Next.js (platform) | No: no domain yet | None yet | No |
+| adawysoftware.com | Next.js (platform) | Yes, since December 2026 | Organization, WebSite | Yes |
+| 13 brand holding pages on their own domains since December 2026 (adawyadvertising.com, adawytv.com, adawyshop.com and the rest, [the list](/architecture/domains-and-email#the-domains)) | Next.js (platform) | Yes | Organization | No |
+| 10 brand holding pages (AI, Farm, HR, Events and the rest) | Next.js (platform) | No: no domain yet | None yet | No |
 | jumeiracatering.com | Next.js (client) | Yes | LocalBusiness, WebSite, services, FAQ | Yes |
 | zadalhkoul.com | Next.js (client) | Yes | Organization, WebSite, products | Yes |
 | icoffeeegypt.com | Shopify (client) | Yes | Basic | Yes |
@@ -142,25 +143,29 @@ that will disappear.
 
 AI assistants answer questions by reading sites in two ways: crawlers that
 fetch pages to **answer** a question right now (and cite the source), and
-crawlers that collect pages to **train** a model. We welcome the first and
-refuse the second on the platform sites.
+crawlers that collect pages to **train** a model. Since 11 December 2026 the
+platform sites welcome both, **except adawystudio.com**, which refuses
+training.
 
 | Kind | Crawlers | Our sites |
 | ---- | -------- | --------- |
 | Search | Googlebot, Bingbot, Applebot | Allowed |
 | Answers (cite us in a live answer) | OAI-SearchBot and ChatGPT-User (ChatGPT), PerplexityBot, Claude-SearchBot and Claude-User, Google-Extended (Gemini) | Allowed |
-| Training | GPTBot, ClaudeBot, CCBot, Applebot-Extended | Blocked |
+| Training | GPTBot, ClaudeBot, CCBot, Applebot-Extended | Allowed; blocked on adawystudio.com only |
 
-*Why:* being quoted and linked in an answer brings people to the site; being
-used as free training data brings nothing back. Each platform site's
-`robots.txt` also states
-this as a **Content Signal** (`search=yes, ai-input=yes, ai-train=no`), the
-machine-readable form of the same choice.
+*Why:* being known to AI models is now the goal: a model that learned the
+group's companies can name them in an answer even when it does not search.
+Until 11 December 2026 (#497) every platform site blocked training, on the
+reasoning that it brought nothing back. Studio still does, because its
+portfolio is commissioned client photography whose rights may sit with the
+client. Each platform site's `robots.txt` states its choice as a **Content
+Signal** (`search=yes, ai-input=yes, ai-train=yes`, or `ai-train=no` on
+Studio, which also names the four training crawlers in a `Disallow`).
 
-- **Google-Extended is allowed since 6 December 2026.** Google uses that one
-  name for both Gemini's training and Gemini's live answers, so blocking it
-  also kept every site out of Gemini's answers. The trade-off is that Gemini
-  may also train on the sites. Google Search and AI Overviews never depended
+- **Google-Extended is allowed everywhere, Studio included, since
+  6 December 2026.** Google uses that one name for both Gemini's training and
+  Gemini's live answers, so blocking it also kept every site out of Gemini's
+  answers. The trade-off is that Gemini may also train on Studio. Google Search and AI Overviews never depended
   on it.
 - **Exceptions:** adawybusinessdevelopment.com's `robots.txt` starts with a
   longer block list that Cloudflare adds in front of ours (its DNS runs
@@ -244,8 +249,11 @@ flowchart LR
 The software team's list from the dashboard's scan of 7 December 2026, in
 rough order of value:
 
-1. **Domains for the 23 brand holding pages and for Adawy Software.** Until a
-   site has its domain it stays out of search on purpose.
+1. **Domains for the last ten brand holding pages.** Fourteen sites,
+   Adawy Software among them, reached their domains by 11 December 2026.
+   Until a site has its domain it stays out of search on purpose. The
+   fourteen also still need the Search Console file
+   ([Domains, DNS & Email](/architecture/domains-and-email#search-engines)).
 2. **Organization structured data** on those sites, the three link pages and
    Baron Menu, and **WebSite** structured data on every platform site that
    lacks it.
