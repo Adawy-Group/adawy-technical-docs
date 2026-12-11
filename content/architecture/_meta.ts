@@ -1,5 +1,6 @@
 export default {
   index: 'Overview',
+  'system-map': 'System Map',
   systems: 'Our Systems',
   'domains-and-email': 'Domains, DNS & Email',
   'tech-stack': 'Tech Stack & Why',

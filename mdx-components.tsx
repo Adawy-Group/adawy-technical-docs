@@ -4,6 +4,7 @@ import { Bleed, Callout, Cards, FileTree, Steps, Tabs } from 'nextra/components'
 import { Badge } from './components/badge'
 import { Checklist, Task } from './components/checklist'
 import { Stat, Stats } from './components/stat'
+import { SystemMap } from './components/system-map'
 
 /*
  * The theme's own map only overrides HTML elements (a, table, pre, headings…).
@@ -24,6 +25,7 @@ const themeComponents = getDocsMDXComponents({
   Stat,
   Stats,
   Steps,
+  SystemMap,
   Tabs,
   Task
 })

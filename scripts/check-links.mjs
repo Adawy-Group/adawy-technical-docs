@@ -186,6 +186,36 @@ for (const file of mdxFiles) {
   }
 }
 
+// 3b. The system map (lib/system-map.json) is a second picture of the
+//     repositories, and a picture nobody checks drifts the way prose does.
+//     Every repository page needs a node, every node's page must exist, and
+//     every edge must join two real nodes, or the map silently loses a repo
+//     or draws a line to nothing. JSON, not .ts, so this script reads it with
+//     fs like the _meta.ts files above instead of importing TypeScript.
+const MAP_FILE = "lib/system-map.json"
+if (!fs.existsSync(MAP_FILE)) {
+  problems.push(`${MAP_FILE}: missing — the system map has no data`)
+} else {
+  const map = JSON.parse(fs.readFileSync(MAP_FILE, "utf8"))
+  const ids = new Set(map.nodes.map((n) => n.id))
+  const mapped = new Set(map.nodes.map((n) => n.page).filter(Boolean))
+
+  for (const file of mdxFiles) {
+    const route = toRoute(file)
+    if (route.startsWith("/repositories/") && !mapped.has(route)) {
+      problems.push(`${MAP_FILE}: no node links to ${route} — add the repository to the map`)
+    }
+  }
+  for (const n of map.nodes) {
+    if (n.page && !routes.has(n.page)) problems.push(`${MAP_FILE}: node "${n.id}" links to ${n.page} — no such page`)
+  }
+  for (const e of map.edges) {
+    for (const end of [e.from, e.to]) {
+      if (!ids.has(end)) problems.push(`${MAP_FILE}: edge ${e.from} → ${e.to} names "${end}" — no such node`)
+    }
+  }
+}
+
 // 4. External links. Only with `--external` — see the header for why.
 const EXTERNAL_PATTERN = /https?:\/\/[^\s)\]"'<>]+/g
 

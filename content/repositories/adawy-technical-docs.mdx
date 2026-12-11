@@ -227,6 +227,8 @@ All registered globally in `mdx-components.tsx` — use them without an import.
 <Checklist id="unique-storage-key">
   <Task>Something to tick</Task>
 </Checklist>
+
+<SystemMap />
 ```
 
 | Component | For | Notes |
@@ -234,6 +236,7 @@ All registered globally in `mdx-components.tsx` — use them without an import.
 | `Badge` | A status or classification, inline | `tone`: `group`, `client`, `internal`, `live`, `building`, `holding`, `planned`, `private`, `public`, `neutral`. A closed set, so one meaning always gets one colour |
 | `Stats` / `Stat` | A row of at-a-glance numbers | **Stable facts only** — see above |
 | `Checklist` / `Task` | A list worked through over hours or days | Ticks persist in the reader's own `localStorage` under `id`, and go nowhere else. Give every checklist a unique `id` |
+| `SystemMap` | The whole org as one interactive map ([System Map](/architecture/system-map)) | Takes no props: its data is `lib/system-map.json`, and `check-links.mjs` fails when a repository page has no node or a node or line points at nothing. A new repository page needs its node in the same PR ([ADR-018](/architecture/adrs)) |
 | `Tabs` | The same procedure per repo or per package manager | `storageKey` syncs the reader's choice across the whole site |
 | `Bleed` | A diagram wider than the prose column | |
 

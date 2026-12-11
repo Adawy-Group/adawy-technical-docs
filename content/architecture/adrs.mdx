@@ -34,6 +34,7 @@ through for the 10% of occasions where the reasoning matters.
 | [015](#adr-015--the-aladawy-client-sites-stay-on-wordpress) | aladawyshop.com and aladawypack.com stay on WordPress, rebuilt with the department's own theme and plugin | <Badge tone="live">Built</Badge> | Two clients |
 | [016](#adr-016--the-icoffee-store-stays-on-shopify) | The ICOFFEE store stays on Shopify: the department builds its theme and a small app, and the checkout runs on draft orders | <Badge tone="live">Built</Badge> live since 20 Oct 2026 | One client |
 | [017](#adr-017--one-typed-token-source-generates-every-brands-css-and-colour-constants) | Brand palettes and the shared token contract live once, as typed hex data in `@adawy/tokens`; CSS and every non-CSS colour are generated or imported from it | <Badge tone="live">Built</Badge> 9 Dec 2026, every app | `adawy-platform` |
+| [018](#adr-018--the-handbooks-interactive-diagrams-are-a-house-component-over-checked-data) | The handbook's interactive system map is a house React component over a JSON file the link check validates; no diagram library | <Badge tone="live">Built</Badge> 11 Dec 2026 | `adawy-technical-docs` |
 
 ## How to add one
 
@@ -614,3 +615,46 @@ was wrong is the most useful thing in the file.
     Dictionary, because a dependency and its transforms only pay off once
     designers maintain tokens as Figma variables, which they do not today. If
     that changes, this record is the one to revisit.
+
+## ADR-018 — The handbook's interactive diagrams are a house component over checked data
+
+- **Context:** On 11 December 2026 the Head of Technology asked for the
+  handbook to show the whole codebase as one diagram you can explore: every
+  repository, what it builds, where it runs, what a visitor opens. The
+  handbook's diagrams are mermaid, which draws a picture but cannot
+  highlight a node's neighbours, filter, or open details. The October to
+  December resyncs had also shown how drawn facts go stale: the overview's
+  mermaid still listed seven live domains when there were twenty-one.
+- **Decision:** One house component, `SystemMap`, renders
+  `lib/system-map.json`: the boxes are HTML buttons in a grid of lanes, and
+  the lines an SVG layer behind them, drawn from the boxes' measured
+  positions.
+  - **No dependency.** About 300 lines of React and CSS, in the site's own
+    tokens, light and dark.
+  - **The data is checked.** `scripts/check-links.mjs` fails the build when a
+    repository page has no node, a node links to a missing page, or a line
+    names a missing node. JSON rather than TypeScript so the script reads it
+    with `fs`, as it reads every `_meta.ts`.
+  - **Connections are text as well as lines.** Selecting a box lists every
+    connection in words, which is what a screen reader and a phone (where the
+    lanes stack and the lines hide) rely on.
+  - It replaced the mermaid diagram on the Architecture overview and has a
+    page of its own ([System Map](/architecture/system-map)).
+- **Consequences:**
+  - A new repository page fails the build until it has its node, so the map
+    cannot silently lose a repository.
+  - **The facts inside a box are not checked**: a count, a domain, a date.
+    Those are re-read at each resync like every other page, which is how the
+    next drift would be caught.
+  - Hand-chosen lanes stop scaling somewhere past about sixty nodes. Today's
+    map groups the twenty-seven holding apps and their domains into one box
+    each to stay under that.
+  - Rejected: **React Flow** (`@xyflow/react`), for pan, zoom and dragging,
+    because it adds a dependency (and a second for automatic layout) and
+    heavy client JavaScript for one page, and panning inside a docs column is
+    clumsy on a phone. Rejected: **mermaid `click` links**, near-zero code,
+    because they cannot highlight or filter. Rejected: an **isometric
+    illustration** (the "anatomy" style), because it explains one mechanism
+    as one machine and costs hours per figure; it could still suit a single
+    flow, such as a dashboard publish, later. If the map outgrows its lanes,
+    revisit React Flow here first.

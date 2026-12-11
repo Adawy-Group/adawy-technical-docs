@@ -1,0 +1,55 @@
+---
+title: System Map
+description: Every repository in the org, what it builds, where that runs and what a visitor opens, on one interactive map — point at a box to see what it connects to.
+tags: ['Reference', 'Start here', 'Platform']
+---
+
+# System Map
+
+Every repository the department owns, read left to right: the **code**, what
+it **builds** inside the monorepo, the **host or service** it runs on, and
+the **live** address a visitor opens. Point at a box to light up its
+connections; select it to keep the details below the map, with each
+connection listed as text and a link to the page that explains it.
+
+<Bleed>
+  <SystemMap />
+</Bleed>
+
+## Reading it
+
+- **Colour is the world**, the same as the badges everywhere else in the
+  handbook: green is Group work, blue is client work, violet is the
+  department's own tools, and grey is a host or service. *Why:* the world
+  decides which rules apply to a repository
+  ([the two worlds](/repositories#the-two-worlds)), so it is the first thing
+  worth seeing.
+- **Dashed means decided, not built.** `apps/sites`, `apps/api`, the portals
+  and the Odoo integration are on the [roadmap](/architecture/roadmap), and
+  the dashboard's commits to `adawy-platform` wait on its go-live
+  ([ADR-014](/architecture/adrs)). Drawing them dashed keeps the plan visible
+  without passing it off as running code.
+- **Filtering keeps the shared hosts.** Choose *Client* and Vercel stays,
+  because client sites deploy there; Shopify disappears under *Group*,
+  because no Group site uses it.
+- **On a phone the lines are hidden** and the lanes stack. Each box's
+  connections are still listed in full when you select it. *Why:* forty-odd
+  lines drawn across one narrow column cross each other into noise.
+
+Some boxes stand for a group, so the map stays readable: the twenty-seven
+holding apps are one box, and so are their seventeen domains. Their detail is
+on [the platform page](/repositories/adawy-platform) and
+[Domains, DNS & Email](/architecture/domains-and-email).
+
+## Keeping it true
+
+The map is data, in `lib/system-map.json`, and the build checks it:
+`scripts/check-links.mjs` fails when a repository page has no box, when a
+box links to a page that does not exist, or when a line names a box that
+does not. *Why:* a diagram nobody checks goes stale the way prose does, and
+a stale diagram is believed longer.
+
+What the build cannot check is the facts inside a box: a count, a domain, a
+date. Those are re-read against the code at each resync, like every other
+page here. When you add a repository, add its box and its lines in the same
+pull request as its page; the build will remind you if you forget.
