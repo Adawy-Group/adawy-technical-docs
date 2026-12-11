@@ -11,7 +11,7 @@ catering and premium buffet company in **Benghazi, Libya**, feeding corporates,
 hospitals, oil fields, aviation, conferences and weddings. **Live and indexable
 at `jumeiracatering.com` since 2026-10-13** ([Going live](#going-live)).
 
-<Badge tone="client">Client</Badge> Private · standalone Next.js 16.4 app ·
+<Badge tone="client">Client</Badge> Private · standalone Next.js 16.5 app ·
 `pnpm@12.16.1` · not part of the monorepo, and **no `@adawy/*` dependencies** —
 the client must be able to take the repo and keep building. Patterns from the
 handbook carry over; packages do not.
@@ -81,7 +81,9 @@ nothing to crawl — while `robots.txt` and the sitemap are.
 **The site credits its builder in two places, and the JSON-LD graph is not one
 of them.** The `publisher` meta tag reads *Adawy Software*, and the footer's
 rights line carries a *Designed & developed by Adawy Software* credit linking
-to the group site in the reader's own locale. The graph's `WebSite.publisher`
+to adawysoftware.com in the reader's own locale (`ADAWY_SOFTWARE_URL`; it
+linked to the group site until Adawy Software's own site went live in
+December 2026). The graph's `WebSite.publisher`
 still points at Jumeira's own `LocalBusiness` node, *because the graph is an
 identity claim about who the site is about*, and a second organisation in it
 is one more thing a crawler has to reconcile Jumeira against. Only the studio

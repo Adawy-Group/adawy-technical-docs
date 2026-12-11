@@ -1,14 +1,15 @@
 ---
 title: Platform Architecture
-description: How apps/group is actually built — three enforced layers, one WebGL canvas on the home page, the driver-channel-stage split, thirteen brand pages on one template, the performance tier, and what the content dashboard is allowed to change.
+description: How apps/group is actually built — three enforced layers, a home page without WebGL, one splash on every page, the driver-channel-stage split, twelve brand pages on one template, the performance tier, and what the content dashboard is allowed to change.
 tags: ['Explanation', 'Platform', 'Deep']
 ---
 
 # Platform Architecture
 
-`apps/group` is the most technically dense thing the department has built: a
-home page that is a single scroll narrative where most sections drive 3D, and
-thirteen company pages that each play a 3D take of their own. A handful of
+`apps/group` is the most technically dense thing the department has built:
+twelve company pages that each play a 3D take of their own, About and
+Disciplines pages with scenes of their own, and, since 10 December 2026, a
+home page that draws no 3D at all. A handful of
 ideas hold it together, and knowing them is the difference between adding a
 section in an afternoon and breaking the whole page.
 
@@ -40,7 +41,7 @@ cannot drift apart, and CI fails on a breach.
 flowchart TD
     APP["app/<br/>routes only — composes feature UI through barrels"]
     FEAT["features/&lt;name&gt;<br/>one per thing a visitor can point at"]
-    PLAT["platform/<br/>app-wide machinery — chrome · scroll · gl · sound · seo"]
+    PLAT["platform/<br/>app-wide machinery — chrome · scroll · gl · seo · boot"]
     C["components/<br/>React"]
     S["scene/<br/>three.js, no React"]
     L["lib/<br/>pure functions — no React, no three.js"]
@@ -76,71 +77,47 @@ work:
   rate limit too, those went one step further, into `@adawy/mail`
   (2026-11-23); only the group's email shell stays in `platform/mail`.
 
-## 1. One canvas, many passes
+## 1. A home without WebGL, one host for the rest
 
-The home page has exactly **one WebGL context**, mounted once and positioned
-`fixed inset-0`. Everything 3D on it is a *pass* on that one renderer. The
-entrance field (machined tiles laid ring by ring around the Adawy mark, which
-then stands up out of the pattern) is one pass, and the Why-Choose crystal is
-another, on the same context rather than a second canvas.
+**The home page is plain server-rendered HTML** (#489, 10 December 2026). It
+used to be one WebGL stage with a scroll-linked 3D mark and a pass per
+section. It is now sections with CSS scroll-driven motion (`animation-timeline:
+view()` inside `@supports`): the Adawy mark drawn from its six pieces in the
+theme's ink, four counting stat cards, ten discipline cards, the company
+cards, the four-step process, and a fixed sky whose dome rises and sets
+across the two statements. *Why:* with no hero image and no canvas, the home
+follows light and dark for free, and its largest paint is the headline rather
+than a GPU warm-up. The same change removed the site's music and sound
+effects and the global scroll-cue pill.
 
-- `platform/gl/gl-canvas.tsx` is the only WebGL host: canvas element,
-  create/dispose, theme pushes. A scene is a `create` function returning
-  `{ dispose, applyTheme? }`.
-- `features/stage/scene/runtime.ts` builds the kernel — renderer, scene, image-based
-  lighting, camera, lights, group hierarchy.
-- `features/stage/scene/create-stage.ts` is wire-up only: framing, resize, theme, and
-  the rAF loop.
-- `features/stage/scene/stage-pass.ts` is the contract.
-
-Each frame, the stage reads **every progress channel once** into a `StageFrame`
-and hands that same object to every pass. Passes never read channels
-themselves. That single rule is what stops a frame tearing, and what lets a
-pass be unit-tested without a live scroll bus.
-
-**Adding a take is three edits:** a module implementing `StagePass`, one entry
-in `scenePasses`, one entry in `STAGE_CHANNELS`. The frame type, the per-frame
-sample, and the moved-since-last-draw check all derive from that map — there is
-deliberately no fourth place to forget.
-
-A pass can own the camera for a while. The entrance field runs after the
-crane and keeps the camera until its hand-off completes. Its mark uses the
-About mark model's own finish and lighting at the same depth, so the scroll
-hand-off can be a cut made while the turning mark is edge-on, and nothing
-visibly jumps.
+**Everything 3D that is left still has one host.**
+`platform/gl/gl-canvas.tsx` is the only WebGL host: the canvas element,
+create and dispose, and theme pushes. A scene is a `create` function
+returning `{ dispose, applyTheme? }`. The brand takes, the About stage, the
+Disciplines physics pit and the careers lanyard all mount through it.
 
 <Callout>
-  If you find yourself writing a second WebGL host, you want a pass instead.
+  If you find yourself writing a second WebGL host, you want a scene on the
+  existing one instead.
 </Callout>
 
-**The entrance waits for the stage, not for a timer.** The preloader sends
-one-shot signals: *warm* (heavy init may run behind the splash), *entered*
-(the splash clears) and *revealed* (the header, scroll cue and sound dock
-arrive). The home page holds *revealed* for its own entrance: a year counter
-runs from 1971 while the stage boots, waits until the stage reports itself
-compiled, and only then builds the field, so a slow GPU stretches the count
-instead of dropping frames in the first shot. Every other page keeps the
-drawn-mark splash. Heavy init belongs on *warm*, never on a visitor's first
-gesture, because on a phone the first gesture is a scroll.
+**One splash on every page and every screen.** The preloader counts from the
+family's founding year to the present while the page loads, then fades. The
+whole run is capped (`splashMaxS()`, about 3.3 seconds), and a watchdog in
+`public/preloader-init.js` clears it if the client never takes it over, so
+broken JavaScript cannot trap a visitor behind it. Phones get the splash too
+now (from #467 until #489 they did not). What phones still keep is the scroll
+drivers wiring in idle slices after it, because one flush costs a phone CPU
+over a second. The preloader sends one-shot signals from
+`platform/boot/entrance.ts`: *warm* (heavy init may run behind the splash),
+*entered* and *revealed*. Heavy init belongs on *warm*, never on a visitor's
+first gesture, because on a phone the first gesture is a scroll.
 
-**Phones get no splash at all** (#467). On a screen matching
-`(max-width: 767px), (pointer: coarse)` the stylesheet hides the splash before
-any script runs, the copy stays exactly as painted, and the page enters a tick
-after hydration. The 3D field fades in behind the copy once it is built.
-*Why:* on PageSpeed's slow phone the splash covered the headline until the
-count ended, so the largest paint waited for it, and a real phone visitor
-waited 9 to 14 seconds to read the page. Two more things keep a phone's first
-paint whole (#468):
-
-- **The home page holds its first paint for the headline.** A
-  `<link rel="expect" href="#home-hero-title" blocking="render">` (React
-  hoists it into the `<head>`) stops a slow phone painting the header alone
-  and the headline a chunk later. Browsers without support ignore it.
-- **Without a splash, *entered* does not flush the scroll drivers.** They keep
-  wiring in idle slices, because wiring them all at once was one task of about
-  350 ms on a page the visitor could already see.
-
-The third-party tags start later still, eight seconds after `load`
+**The home page holds its first paint for the headline.** A
+`<link rel="expect" href="#home-hero-title" blocking="render">` (React hoists
+it into the `<head>`) stops a slow phone painting the header alone and the
+headline a chunk later. Browsers without support ignore it. The third-party
+tags start later still, eight seconds after `load`
 ([why](/repositories/adawy-platform#things-that-will-surprise-you)).
 
 ## 2. Driver → channel → stage
@@ -174,8 +151,8 @@ test will tell you, because there is nothing to test.
 ### Two rules the tests enforce
 
 **Address elements through `platform/scroll/lib/anchors.ts`, never a raw selector
-string.** JSX spreads `{...anchor("data-why")}`; drivers call
-`query("data-why")`. Both sides take the same union, so renaming an anchor
+string.** JSX spreads `{...anchor("data-about-stage")}`; drivers call
+`query("data-about-stage")`. Both sides take the same union, so renaming an anchor
 fails the build at every use instead of silently matching nothing. A test fails
 on any raw `[data-*]` selector left in source.
 
@@ -201,7 +178,7 @@ quality flip-flopping mid-visit is more visible than either steady state.
 timing are identical in both tiers; what goes is per-tick blur, glass
 backdrop-filters, the drifting backdrop, and some device pixel ratio. There
 is no ambient-occlusion pass left to shed: #313 removed it from the
-Ecosystem pit and the brand scenes outright, because it cost 15 to 20 ms of
+Disciplines pit and the brand scenes outright, because it cost 15 to 20 ms of
 GPU per frame on a fast laptop for crease shading almost nobody could see.
 
 Four invariants any new effect owes the governor:
@@ -253,31 +230,41 @@ What that asks of anyone working in the platform:
 Until go-live the dashboard publishes to a practice repository and none of this
 reaches `adawy-platform` ([ADR-014](/architecture/adrs)).
 
-## 5. Thirteen brand pages, one template
+## 5. Twelve brand pages, one template
 
-Every company page under `/ecosystem/<brand>` is the same route rendering one
-entry of `BRAND_PAGES`: the six flagships (Studio, Pack, Print, Supplies,
-Marketing, Business Development) and Software, Private Label, Production,
-Media Production, Events, AI and Law Firm. **Structure is data, colour is a
-`[data-brand]` block in CSS, and copy is a `BrandPages.<key>` message tree**,
-so a fourteenth page is entries, not a new route. The Ecosystem menu groups companies by sector (Brand & Media, Make & Supply,
-Digital & AI, Business & Legal), and its sector map is a full `Record` over
-the company keys, so a company added without a sector fails to build.
+Every company page under `/disciplines/<brand>` is the same route rendering
+one entry of `BRAND_PAGES`: the six flagships (Studio, Pack, Print, Supplies,
+Marketing, Business Development) and Software, Production, Media Production,
+Events, AI and Law Firm. **Structure is data, colour is a `[data-brand]` block
+in CSS, and copy is a `BrandPages.<key>` message tree**, so a thirteenth page
+is entries, not a new route.
+
+The section was `/ecosystem` until 9 December 2026 (#487). The SEO team
+renamed it Disciplines: every old URL in every locale now 308s to
+`/disciplines` in one hop, and Private Label's page left the group site (its
+holding app, `apps/private-label`, is untouched). **The header's Disciplines
+menu is the SEO team's sheet, transcribed:** ten categories and twenty-nine
+companies, with the sheet's descriptions in English, Arabic and French. A
+company with a brand page links to it. One without a page but with a live
+domain opens that domain in a new tab, tracked as `brand_site_opened`. The
+rest are dimmed and say *Coming soon*. The Disciplines page's sector explorer
+renders the same groups as ARIA tabs, so the menu and the page cannot list
+different companies.
 
 ```mermaid
 flowchart LR
-    REG["BRAND_PAGES entry<br/>slug · scene key · site · sections"] --> PAGE["/ecosystem/&lt;brand&gt;<br/>one template"]
+    REG["BRAND_PAGES entry<br/>slug · scene key · site · sections"] --> PAGE["/disciplines/&lt;brand&gt;<br/>one template"]
     CSS["[data-brand] block<br/>the brand's colours"] --> PAGE
     MSG["BrandPages.&lt;key&gt;<br/>en · ar · fr"] --> PAGE
     PAGE --> TAKE["its 3D take<br/>one BrandSceneKey"]
-    PAGE --> MENU["Ecosystem menu<br/>sector index"]
+    PAGE --> MENU["Disciplines menu<br/>the SEO sheet"]
 ```
 
 **Each page plays one take, and a take belongs to one brand.** The scene is
 chosen by a single `BrandSceneKey` (`atelier`, `products`, `print`, …,
 `agreement`) rather than a flag per scene, so a brand cannot claim two. The
 seven newer pages arrived on 2026-10-01 (#323), and the same change rebuilt
-all thirteen takes around one rule: the model *is* the brand idea (Pack's printed sheet folding into a box, Law Firm's agreement
+every take around one rule: the model *is* the brand idea (Pack's printed sheet folding into a box, Law Firm's agreement
 initialled, signed and sealed), on real models from Blender bakes and Poly
 Haven scans, and tuned for light, dark, Arabic and phones.
 
@@ -327,9 +314,8 @@ at once rather than whenever the garbage collector runs.
 shadow setup, compiling and warming the take before the reveal, the
 per-frame step, the single redraw under reduced motion, and the About side
 shift. A take on it supplies only its set, its `applyFrame`, its `draw` and
-its shadow key. Ten of the thirteen use it (AI, Business Development,
-Events, Law Firm, Marketing, Print, Private Label, Production, Studio,
-Supplies). Three keep their own lifecycle because they break one of its
+its shadow key. Nine of the twelve use it (AI, Business Development,
+Events, Law Firm, Marketing, Print, Production, Studio, Supplies). Three keep their own lifecycle because they break one of its
 assumptions:
 
 - **Pack** must skip the every-other-frame contact-shadow pass during its
@@ -357,9 +343,9 @@ while in view.
 `null` until that brand's own domain serves its app, and a `null` site hides
 the hero's "Visit site" pill (#328). The `*.vercel.app` deployments are
 `noindex` on a platform hostname, and the group site should not send a visitor
-to an address the brand will not keep. Software shows the difference: its app
-already names adawysoftware.com as `PRODUCTION_HOST`, but the domain is still
-parked, so its brand page has no link yet.
+to an address the brand will not keep. Since 11 December 2026 nine of the
+twelve have one. Media Production, Events and AI still have no domain, so
+their pages show no pill.
 
 ## Where each fact lives
 
@@ -381,7 +367,7 @@ In the platform repo:
 | File | Covers |
 | ---- | ------ |
 | `docs/pitfalls.md` | The bug ledger — read it before your first scroll take |
-| `docs/stage.md` | The canvas and the driver → channel → stage split, in full |
+| `docs/stage.md` | The canvas and the driver → channel → stage split (its "main stage" section still describes the home stage that #489 removed) |
 | `docs/perf.md` | The tier, what a new effect owes it, and how to measure a page (local Lighthouse against PageSpeed) |
 | `docs/shipping.md` | What is tracked, what is generated, what never ships |
 | `AGENTS.md` | The Next.js and Turborepo warnings, and the shadcn contract — why you edit the component, not the call site |

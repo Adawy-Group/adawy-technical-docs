@@ -13,9 +13,9 @@ between a five-minute DNS edit and a week of silently bounced email.
 | Layer | Who | What lives there |
 | ----- | --- | ---------------- |
 | **Registrar** | Name.com | Ownership and renewal of every domain. The domain expires here, not at the host, so keep auto-renew on |
-| **DNS** | The Verpex reseller host, nameservers `ns1`–`ns4.mysecurecloudhost.com` | Every record of almost every zone, edited in WHM's Zone Editor or its API. The exceptions are adawybusinessdevelopment.com, on **Cloudflare**, and adawyproduction.com, still on Name.com's own nameservers |
-| **Websites** | Vercel, or the Verpex host | Seven group domains and `admin.adawygroup.com` on Vercel, one project each ([ADR-001](/architecture/adrs)); the two Aladawy client sites on WordPress on the Verpex host |
-| **Email** | cPanel on the same Verpex host | Mailboxes for every domain except adawygroup.com, which is on **Google Workspace**, and adawybusinessdevelopment.com, which has none |
+| **DNS** | The Verpex reseller host, nameservers `ns1`–`ns4.mysecurecloudhost.com` | Every record of almost every zone, edited in WHM's Zone Editor or its API. The exceptions are on **Cloudflare**: adawybusinessdevelopment.com, and adawysoftware.com plus twelve brand domains that went live in December (table below; adawyit.com stayed on Verpex) |
+| **Websites** | Vercel, or the Verpex host | Twenty-one group domains and `admin.adawygroup.com` on Vercel, one project each ([ADR-001](/architecture/adrs)); the two Aladawy client sites on WordPress on the Verpex host |
+| **Email** | cPanel on the same Verpex host | Mailboxes for the Verpex-hosted domains. adawygroup.com is on **Google Workspace**; the Cloudflare zones have no MX and no mailboxes |
 
 Form mail is separate from all of this: the group site sends enquiries through
 Resend from the `send.adawygroup.com` subdomain
@@ -45,12 +45,17 @@ flowchart LR
 | aladawyshop.com | The client's **WordPress + WooCommerce** rebuild, on the Verpex host | Verpex | cPanel | <Badge tone="client">Stays on WordPress</Badge> |
 | aladawypack.com | The client's **WordPress** site, on the Verpex host | Verpex | cPanel | <Badge tone="client">Stays on WordPress</Badge> |
 | adawy.com | A "coming soon" page on the Verpex host | Verpex | cPanel | <Badge tone="holding">Not moved</Badge> |
-| adawyit.com, adawyfinance.com | The Verpex host | Verpex | cPanel | <Badge tone="holding">Not moved</Badge> |
-| adawyproduction.com | Nothing of ours — Name.com's nameservers | Name.com | — | <Badge tone="holding">Not moved</Badge> |
+| adawysoftware.com | `adawy-software` on Vercel | **Cloudflare** | None | <Badge tone="live">Live on Vercel</Badge> by 11 Dec |
+| adawyadvertising, adawyfandb, adawyfinancial, adawyinnovation, adawyinvest, adawylawfirm, adawyproduction, adawyradio, adawysecurity, adawytv, adawyshop, adawyplast (`.com`) | Each brand's holding app (Production and Law Firm's also have group brand pages) on Vercel | **Cloudflare** | None | <Badge tone="live">Live on Vercel</Badge> by 11 Dec |
+| adawyit.com | `adawy-it` on Vercel | Verpex | cPanel | <Badge tone="live">Live on Vercel</Badge> by 11 Dec |
+| adawyfinance.com | The Verpex host | Verpex | cPanel | <Badge tone="holding">Not moved</Badge> |
 
 Six moved on **21 September 2026**; adawybusinessdevelopment.com followed on
 **23 September**, and the dashboard's `admin` subdomain on **27 September**.
-The last four rows have no app yet and have not been touched.
+Fourteen more were serving their apps by **11 December** (checked that day:
+each answers from Vercel, and the Cloudflare ones with Vercel's own
+`server` header, so their records are DNS-only, not proxied). adawy.com and
+adawyfinance.com have no app yet and have not been touched.
 
 <Callout type="warning">
   **adawygroup.com was renewed on 23 November 2026 and now expires on
@@ -68,7 +73,9 @@ portfolio is **43 domains**, spread across name.com, Cloudflare and cPanel
 accounts, several of them held by people outside the department. A live
 check on 27 October 2026 (rechecked 15 November) found every group website
 built and online on its `vercel.app` address, and **15 group domains not
-reaching it**. Vercel already has each of those domains attached to the right
+reaching it**. By 11 December 2026 fourteen of the fifteen were fixed (the
+table above); **only adawyprivatelabel.com is left**, and it no longer answers
+at all, which fits Private Label leaving the group site on 9 December. Vercel already has each of those domains attached to the right
 project, so every fix is a DNS change at whoever holds the account:
 
 | Problem | Domains | The fix |
@@ -196,7 +203,7 @@ production deployment serving that host. Previews stay `noindex`
 
 ## Search engines
 
-- **Google Search Console** had each of the seven domains on Vercel as a **Domain property**
+- **Google Search Console** had each of the first seven domains on Vercel as a **Domain property**
   (`sc-domain:`), verified by the TXT record above, with its sitemap
   submitted. A Domain property covers `www`, `http` and `https` in one. The
   owners are the department's Google account and a service account in the
@@ -215,6 +222,10 @@ production deployment serving that host. Previews stay `noindex`
   get in its way. The SEO team's account is added to each property as a user,
   not verified through a tag of its own
   ([what the SEO team has](/standards/seo#your-tools)).
+  **The thirteen brand domains that went live in December have no property
+  yet.** The verification file is in eight apps today (the first seven plus
+  `software`), so the other thirteen each need it in `public/` before
+  Search Console can report on them.
 - **Bing Webmaster Tools** has every Search Console site, imported from it.
   Its AI Performance report shows when Copilot and Bing's AI answers cite a
   page.

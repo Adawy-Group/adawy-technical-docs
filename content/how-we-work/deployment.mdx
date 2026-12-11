@@ -371,6 +371,11 @@ flowchart LR
   installer) can push staging over live, but it was not used for the go-live
   and copying staging wholesale is exactly what the next rule forbids. The full
   runbook is on the [repository page](/repositories/aladawy-shop-wp).
+- **A change to a few files can go as single files** (since
+  9 December 2026): `bin/deploy-files.sh` uploads them as committed on
+  `origin/main` (fetched fresh, so not your local checkout) through a cPanel session, but only after checking each live copy
+  against the version you name as live, and it keeps the live copies for
+  rollback ([how](/repositories/aladawy-shop-wp#a-later-release-single-files-with-bindeploy-filessh)).
 - **Staging-only safeguards must be removed before a push.** Anything added to
   staging to stop it emailing real customers or being indexed would otherwise
   be copied to live along with the code.

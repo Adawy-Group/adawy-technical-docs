@@ -15,7 +15,7 @@ same place checks how every site reads to search engines and AI assistants
 [Overview](#overview) page.
 
 <Badge tone="internal">Internal</Badge> <Badge tone="building">Practice mode</Badge>
-Private · standalone Next.js 16.4 app · Node 24 · `pnpm@12.16.1` · Vercel project
+Private · standalone Next.js 16.5 app · Node 24 · `pnpm@12.16.1` · Vercel project
 `adawy-dashboard` (region `fra1`) · online at
 [admin.adawygroup.com](https://admin.adawygroup.com) since **27 September 2026**
 · **deployed by hand**
@@ -100,7 +100,8 @@ checks, and buttons for **Edit** (or the site's own admin) and **Search & AI**.
 | Baron Menu | code | none | no editor; live checks only |
 
 **Brand apps without their own domain yet are listed on their Vercel address**
-with a **Preview address** badge, because that is where they are live today and
+(ten since 11 December 2026, when Software and thirteen holding apps moved to
+their real domains in `lib/sites.ts`) with a **Preview address** badge, because that is where they are live today and
 the live checks need a real address to fetch. Those addresses are `noindex` and
 closed to crawlers on purpose, so the checks warn about it rather than fail it.
 
@@ -153,7 +154,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build   # the full check
 
 | | |
 | --- | --- |
-| Framework | Next.js 16.4.5 (App Router), React 19.3.1 — `proxy.ts` is the Next 16 name for middleware |
+| Framework | Next.js 16.5.0 (App Router), React 19.3.1 — `proxy.ts` is the Next 16 name for middleware |
 | UI | Tailwind CSS v4 + shadcn/ui on `radix-ui`, `lucide-react`, `sonner` toasts |
 | i18n | next-intl 4 — interface language from the `ui-lang` cookie, `ar` by default; no locale in the URL |
 | Auth | Better Auth 1.7 (`~1.7.14`, patch updates only) with its `admin` plugin — [below](#auth-and-roles) |

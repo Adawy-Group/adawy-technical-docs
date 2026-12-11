@@ -22,16 +22,17 @@ adawy-platform/
 ├── apps/
 │   ├── group/      Adawy Group   → adawygroup.com   (the full site)
 │   ├── studio/     Adawy Studio  → adawystudio.com (the full site)
-│   ├── software/   Adawy Software → adawysoftware.com (the full site; domain not pointed yet)
+│   ├── software/   Adawy Software → adawysoftware.com (the full site)
 │   ├── pack/       Adawy Pack    → adawypack.com (the full site)
 │   ├── print/      Adawy Print   → adawyprint.com (holding page)
 │   ├── supplies/   Adawy Supplies → adawysupplies.com (holding page)
 │   ├── marketing/  Adawy Marketing Solutions → adawymarketingsolutions.com (holding page)
 │   ├── bizdev/     Adawy Business Development → adawybusinessdevelopment.com (holding page)
-│   ├── advertising/ … tv/  23 newer brands' holding pages (no working domain yet)
+│   ├── advertising/ … tv/  23 newer brands' holding pages (13 on their own domains since December 2026)
 │   ├── sites/      Long-tail brands — one multi-tenant app, hostname → config (planned, ADR-008)
 │   └── api/        NestJS backend (Phase 2, deployed off-Vercel — ADR-009)
 └── packages/
+    ├── tokens/             @adawy/tokens            (every brand colour as typed hex; generates the CSS — ADR-017)
     ├── ui/                 @adawy/ui                (shadcn primitives, vendored and ours; the theme slots)
     ├── motion/             @adawy/motion            (GSAP + Lenis primitives, useInView)
     ├── i18n/               @adawy/i18n              (locale list, direction)
@@ -45,7 +46,7 @@ adawy-platform/
 ```
 
 <Callout type="info">
-  **Today** thirty-one apps and all ten packages exist. Four are full sites
+  **Today** thirty-one apps and all eleven packages exist. Four are full sites
   (`apps/group`, `apps/studio`, `apps/software`, `apps/pack`); the other
   twenty-seven are
   **holding pages** — one branded screen each, all on the `@adawy/brand-app`
