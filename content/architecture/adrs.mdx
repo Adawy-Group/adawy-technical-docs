@@ -35,6 +35,7 @@ through for the 10% of occasions where the reasoning matters.
 | [016](#adr-016--the-icoffee-store-stays-on-shopify) | The ICOFFEE store stays on Shopify: the department builds its theme and a small app, and the checkout runs on draft orders | <Badge tone="live">Built</Badge> live since 20 Oct 2026 | One client |
 | [017](#adr-017--one-typed-token-source-generates-every-brands-css-and-colour-constants) | Brand palettes and the shared token contract live once, as typed hex data in `@adawy/tokens`; CSS and every non-CSS colour are generated or imported from it | <Badge tone="live">Built</Badge> 9 Dec 2026, every app | `adawy-platform` |
 | [018](#adr-018--the-handbooks-interactive-diagrams-are-a-house-component-over-checked-data) | The handbook's interactive system map is a house React component over a JSON file the link check validates; no diagram library | <Badge tone="live">Built</Badge> 11 Dec 2026 | `adawy-technical-docs` |
+| [019](#adr-019--motion-is-a-shared-vocabulary-of-named-curves-and-springs-the-consent-note-is-one-shared-component) | Motion values (curves and Apple-style springs) are named tokens and every site shares one pause and one consent note; engines stay plural | <Badge tone="building">In review</Badge> PR #515 | `adawy-platform` |
 
 ## How to add one
 
@@ -658,3 +659,56 @@ was wrong is the most useful thing in the file.
     as one machine and costs hours per figure; it could still suit a single
     flow, such as a dashboard publish, later. If the map outgrows its lanes,
     revisit React Flow here first.
+
+## ADR-019 — Motion is a shared vocabulary of named curves and springs; the consent note is one shared component
+
+- **Context:** On 15 December 2026 the founder noticed that only the Print
+  site moves the Apple way, and that the folding consent note rebuilt for the
+  group site in December had not reached any other site. Both had the same
+  cause: the best version was built inside one app instead of in the shared
+  package that already existed. Print had a closed-form spring
+  (SwiftUI's `response`/`damping`), Apple's scroll projection, rubber band and
+  hand tracking, and a CSS curve hand-sampled from the same spring. The other
+  apps wrote 47 `cubic-bezier()` values by hand (24 distinct), none tied to the
+  four easing tokens that already existed, and there were three pause stores.
+  Group's consent note depended on its own `ActionButton` and glass utility,
+  which a shared package may not use (`AGENTS.md`), so it stayed in Group and
+  30 sites kept the old banner.
+- **Decision:**
+  - **Values are tokens; engines stay plural.** `@adawy/tokens/motion` holds
+    the shared curves and the spring feels (`settle`, `thrown`) as data, plus
+    the spring solver that defines what a feel means. The generator draws each
+    feel as a CSS `--ease-*` `linear()` curve. GSAP keeps scroll-scrubbed
+    choreography, which is position against scroll and has no time to spring
+    in; `@adawy/motion` gains Print's interruptible spring driver for what a
+    hand moves.
+  - **Every curve is named, and nothing changes value.** A curve used by more
+    than one app, or with a standard name, is a token; a curve one app uses
+    alone is named in that app's `@theme`, as
+    [ADR-017](#adr-017--one-typed-token-source-generates-every-brands-css-and-colour-constants)
+    does for scene colours. A test in `usage.test.ts` (it scans `.css` too,
+    which ESLint here does not) fails on any curve written in place,
+    per [ADR-012](#adr-012--machine-enforce-a-rule-wherever-the-mistake-would-not-look-like-one).
+  - **One pause, remembered across visits** (WCAG 2.2.2): a localStorage store
+    in `@adawy/motion`, applied to `<html>` before the first paint by a
+    script every brand layout carries, read in CSS through a `paused:` variant.
+  - **One consent note** in `@adawy/analytics`, taken from Group's. It is
+    dressed by the page's tokens, and an app may swap its material (`surface`)
+    and wording (`withAds`) but not its behaviour.
+  - Rejected: **one engine everywhere** (springs or Motion.dev in place of
+    GSAP), because scrubbed shots have no time domain and the rewrite would
+    touch 62 GSAP files tuned for performance; **a lint rule** in place of the
+    test, because 30 of the 47 curves were in CSS; **a duration token per
+    spring**, because Print plays the same curve at seven tuned lengths and
+    Tailwind would not read `--duration-*`; **a headless consent hook** with
+    each app drawing its own, because 26 holding sites would need one shared
+    drawing anyway, which is the drift this replaces.
+- **Consequences:** A changed token reaches all seven live sites in one
+  merge, which is the point and the risk. CSS gets a spring's shape, not its
+  physics: a transition turned round midway restarts from still, so anything a
+  hand can interrupt must use the JS spring. `linear()` needs iOS 17.2 or
+  later; older Safari jumps instead of easing. GSAP's named eases
+  (`power3.out` and so on) are not covered by the test. Group's consent buttons
+  lost their glass sweep. Studio visitors who had paused must pause once more,
+  because the stored key changed. Group's per-section pauses were left as they
+  are.
