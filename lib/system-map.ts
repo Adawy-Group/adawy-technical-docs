@@ -20,6 +20,8 @@ export type MapNode = {
   summary: string
   page?: string
   status?: 'planned'
+  /** The node this one folds into while the map shows the top level. */
+  parent?: string
 }
 
 export type MapEdge = { from: string; to: string; kind: EdgeKind; status?: 'planned' }

@@ -3,6 +3,7 @@ import { useMDXComponents as getDocsMDXComponents } from 'nextra-theme-docs'
 import { Bleed, Callout, Cards, FileTree, Steps, Tabs } from 'nextra/components'
 import { Badge } from './components/badge'
 import { Checklist, Task } from './components/checklist'
+import { Count } from './components/count'
 import { Stat, Stats } from './components/stat'
 import { SystemMap } from './components/system-map'
 
@@ -21,6 +22,7 @@ const themeComponents = getDocsMDXComponents({
   Callout,
   Cards,
   Checklist,
+  Count,
   FileTree,
   Stat,
   Stats,

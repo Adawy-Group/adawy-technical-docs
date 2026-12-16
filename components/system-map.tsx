@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { systemMap, type EdgeKind, type MapEdge, type MapNode, type World } from '../lib/system-map'
 
 /*
@@ -55,6 +55,30 @@ function neighboursOf(id: string): MapNode[] {
   return edges.flatMap((e) => (e.from === id ? [byId.get(e.to)!] : e.to === id ? [byId.get(e.from)!] : []))
 }
 
+/*
+ * Drill-down: the map opens at the top level, where a node with a `parent`
+ * folds into it and its lines are redrawn from the parent. Showing fewer boxes
+ * at once (C4's levels) is what makes the first look readable; panning a full
+ * canvas would keep all of them on screen.
+ */
+function project(open: boolean): { rep: (id: string) => string; shown: MapEdge[] } {
+  const rep = (id: string) => (open ? id : (byId.get(id)!.parent ?? id))
+  const merged = new Map<string, MapEdge>()
+  for (const e of edges) {
+    const from = rep(e.from)
+    const to = rep(e.to)
+    if (from === to) continue
+    const key = `${from}-${to}-${e.kind}`
+    const seen = merged.get(key)
+    // A folded line is planned only while every line folded into it is.
+    if (!seen) merged.set(key, { ...e, from, to })
+    else if (seen.status && !e.status) merged.set(key, { ...seen, status: undefined })
+  }
+  return { rep, shown: [...merged.values()] }
+}
+
+const hasChildren = new Set(nodes.flatMap((n) => (n.parent ? [n.parent] : [])))
+
 function isVisible(node: MapNode, filter: Filter): boolean {
   if (filter === 'all' || node.world === filter) return true
   // A host or service stays while something of the chosen world still uses it.
@@ -85,6 +109,7 @@ export function SystemMap() {
   const [filter, setFilter] = useState<Filter>('all')
   const [hover, setHover] = useState<string | null>(null)
   const [pinned, setPinned] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
   const [boxes, setBoxes] = useState<{ size: [number, number]; at: Map<string, Box> } | null>(null)
   const lanesRef = useRef<HTMLDivElement>(null)
   const nodeRefs = useRef(new Map<string, HTMLButtonElement>())
@@ -102,8 +127,16 @@ export function SystemMap() {
     requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }))
   }
 
-  const visible = useMemo(() => new Set(nodes.filter((n) => isVisible(n, filter)).map((n) => n.id)), [filter])
-  const shownEdges = useMemo(() => edges.filter((e) => visible.has(e.from) && visible.has(e.to)), [visible])
+  const projected = useMemo(() => project(open), [open])
+  const visible = useMemo(
+    () => new Set(nodes.filter((n) => isVisible(n, filter) && projected.rep(n.id) === n.id).map((n) => n.id)),
+    [filter, projected]
+  )
+  const shownEdges = useMemo(
+    () => projected.shown.filter((e) => visible.has(e.from) && visible.has(e.to)),
+    [visible, projected]
+  )
+  const shownLanes = lanes.filter((l) => nodes.some((n) => n.lane === l.id && visible.has(n.id)))
 
   // A pinned node the filter hides would leave the panel describing nothing.
   const pin = pinned && visible.has(pinned) ? pinned : null
@@ -157,6 +190,14 @@ export function SystemMap() {
               {f.label}
             </button>
           ))}
+          <button
+            type="button"
+            className="adawy-map-chip"
+            aria-pressed={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            Inside adawy-platform
+          </button>
         </div>
         <ul className="adawy-map-legend" aria-label="Key">
           {(['group', 'client', 'internal', 'infra'] as const).map((w) => (
@@ -172,7 +213,11 @@ export function SystemMap() {
         </ul>
       </div>
 
-      <div className="adawy-map-lanes" ref={lanesRef}>
+      <div
+        className="adawy-map-lanes"
+        ref={lanesRef}
+        style={{ '--lanes': shownLanes.length } as CSSProperties}
+      >
         {boxes && (
           <svg
             className="adawy-map-edges"
@@ -198,7 +243,7 @@ export function SystemMap() {
           </svg>
         )}
 
-        {lanes.map((lane) => (
+        {shownLanes.map((lane) => (
           <section key={lane.id} className="adawy-map-lane" aria-labelledby={`map-lane-${lane.id}`}>
             <h3 id={`map-lane-${lane.id}`} className="adawy-map-lane-title">
               {lane.label}
@@ -244,7 +289,20 @@ export function SystemMap() {
       </p>
       <figcaption className="adawy-map-panel" ref={panelRef}>
         {detail ? (
-          <Detail node={detail} visible={visible} onSelect={(id) => select(id, { focus: true })} />
+          <Detail
+            node={detail}
+            links={shownEdges}
+            onSelect={(id) => select(id, { focus: true })}
+            onOpen={
+              hasChildren.has(detail.id) && !open
+                ? () => {
+                    setOpen(true)
+                    // The button unmounts once open; keep focus on the box it opened.
+                    requestAnimationFrame(() => nodeRefs.current.get(detail.id)?.focus())
+                  }
+                : undefined
+            }
+          />
         ) : (
           <p className="adawy-map-empty">
             Point at a box to light up what it connects to, or select it to keep it here. Esc clears.
@@ -257,16 +315,18 @@ export function SystemMap() {
 
 function Detail({
   node,
-  visible,
-  onSelect
+  links: shown,
+  onSelect,
+  onOpen
 }: {
   node: MapNode
-  visible: Set<string>
+  links: MapEdge[]
   onSelect: (id: string) => void
+  onOpen?: () => void
 }) {
-  const links = edges.flatMap((e) => {
+  const links = shown.flatMap((e) => {
     const other = e.from === node.id ? e.to : e.to === node.id ? e.from : null
-    if (!other || !visible.has(other)) return []
+    if (!other) return []
     return [{ verb: VERB[e.kind][e.from === node.id ? 0 : 1], other: byId.get(other)!, planned: e.status === 'planned' }]
   })
 
@@ -293,11 +353,18 @@ function Detail({
           ))}
         </ul>
       )}
-      {node.page && (
-        <Link className="adawy-map-more" href={node.page}>
-          Read about {node.label}
-        </Link>
-      )}
+      <div className="adawy-map-actions">
+        {onOpen && (
+          <button type="button" className="adawy-map-more" onClick={onOpen}>
+            Show what is inside {node.label}
+          </button>
+        )}
+        {node.page && (
+          <Link className="adawy-map-more" href={node.page}>
+            Read about {node.label}
+          </Link>
+        )}
+      </div>
     </>
   )
 }

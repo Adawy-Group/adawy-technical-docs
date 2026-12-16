@@ -148,7 +148,8 @@
       "lane": "build",
       "world": "group",
       "summary": "The full Adawy Group site: a home without WebGL, /disciplines and twelve brand pages, each with its own 3D take.",
-      "page": "/architecture/platform-architecture"
+      "page": "/architecture/platform-architecture",
+      "parent": "platform"
     },
     {
       "id": "app-studio",
@@ -156,7 +157,8 @@
       "lane": "build",
       "world": "group",
       "summary": "Adawy Studio's own site, a 3D stage.",
-      "page": "/repositories/adawy-platform"
+      "page": "/repositories/adawy-platform",
+      "parent": "platform"
     },
     {
       "id": "app-software",
@@ -164,7 +166,8 @@
       "lane": "build",
       "world": "group",
       "summary": "Adawy Software's own site, an operable desktop story.",
-      "page": "/repositories/adawy-platform"
+      "page": "/repositories/adawy-platform",
+      "parent": "platform"
     },
     {
       "id": "app-pack",
@@ -172,15 +175,26 @@
       "lane": "build",
       "world": "group",
       "summary": "Adawy Pack's own site: material worlds, products, a design editor and a quote.",
-      "page": "/repositories/adawy-platform"
+      "page": "/repositories/adawy-platform",
+      "parent": "platform"
+    },
+    {
+      "id": "app-print",
+      "label": "apps/print",
+      "lane": "build",
+      "world": "group",
+      "summary": "Adawy Print's own site since 14 December 2026: services, a page per service, and a quote that takes up to eight files.",
+      "page": "/repositories/adawy-platform",
+      "parent": "platform"
     },
     {
       "id": "app-holding",
-      "label": "27 holding apps",
+      "label": "Holding apps",
       "lane": "build",
       "world": "group",
-      "summary": "One branded screen each, every one a single createHoldingPage call on the @adawy/brand-app shell. Seventeen are on their own domains.",
-      "page": "/guides/launch-new-brand"
+      "summary": "One branded screen each, every one a single createHoldingPage call on the @adawy/brand-app shell. Most are on their own domains; the platform page lists which.",
+      "page": "/guides/launch-new-brand",
+      "parent": "platform"
     },
     {
       "id": "packages",
@@ -188,7 +202,8 @@
       "lane": "build",
       "world": "group",
       "summary": "tokens, ui, motion, i18n, site, brand-app, analytics, gl, mail, eslint-config and typescript-config. A change here reaches every app.",
-      "page": "/architecture/platform-architecture"
+      "page": "/architecture/platform-architecture",
+      "parent": "platform"
     },
     {
       "id": "app-sites",
@@ -197,7 +212,8 @@
       "world": "group",
       "status": "planned",
       "summary": "One multi-tenant app mapping hostname to brand config, for the long tail (ADR-008). Decided, not built.",
-      "page": "/architecture/adrs"
+      "page": "/architecture/adrs",
+      "parent": "platform"
     },
     {
       "id": "app-api",
@@ -206,7 +222,8 @@
       "world": "group",
       "status": "planned",
       "summary": "The NestJS backend: auth, business logic, the Odoo integration and background jobs (ADR-009). Phase 2.",
-      "page": "/architecture/roadmap"
+      "page": "/architecture/roadmap",
+      "parent": "platform"
     },
     {
       "id": "vercel",
@@ -313,11 +330,19 @@
       "page": "/architecture/domains-and-email"
     },
     {
-      "id": "d-holding",
-      "label": "17 brand domains",
+      "id": "d-print",
+      "label": "adawyprint.com",
       "lane": "live",
       "world": "group",
-      "summary": "Print, Supplies, Marketing Solutions and Business Development since September, and thirteen more since December 2026. Ten holding apps have no domain yet.",
+      "summary": "Adawy Print's full site since 14 December 2026; a holding page before that.",
+      "page": "/architecture/domains-and-email"
+    },
+    {
+      "id": "d-holding",
+      "label": "Brand domains",
+      "lane": "live",
+      "world": "group",
+      "summary": "The holding apps' own domains: Supplies, Marketing Solutions and Business Development since September, the rest since December 2026. Some holding apps have no domain yet.",
       "page": "/architecture/domains-and-email"
     },
     {
@@ -769,6 +794,31 @@
     {
       "from": "aladawy-pack",
       "to": "d-vercelapp",
+      "kind": "serves"
+    },
+    {
+      "from": "platform",
+      "to": "app-print",
+      "kind": "contains"
+    },
+    {
+      "from": "packages",
+      "to": "app-print",
+      "kind": "uses"
+    },
+    {
+      "from": "app-print",
+      "to": "vercel",
+      "kind": "deploys"
+    },
+    {
+      "from": "vercel",
+      "to": "d-print",
+      "kind": "serves"
+    },
+    {
+      "from": "app-print",
+      "to": "d-print",
       "kind": "serves"
     }
   ]
