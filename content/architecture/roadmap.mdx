@@ -25,7 +25,7 @@ flowchart LR
 | Phase | Product | What it proves |
 | ----- | ------- | -------------- |
 | 1 | **The Websites** — adawygroup.com, Adawy Studio, Adawy Pack, Adawy Print, and every other brand site | The monorepo platform and the design system |
-| 2 | **The Client Portal** — the daily product of being an ecosystem member | The backend, Odoo integration, auth, and member-facing AI |
+| 2 | **The Client Portal** — the daily product of being an ecosystem member | The backend, auth, and member-facing AI |
 | 3 | **The Employee Portal** — one internal home for the group's teams | Internal AI, search, and operational intelligence |
 
 ## Phase 1 — The Websites
@@ -74,7 +74,7 @@ Every site ships to the same bar: bilingual-ready (EN/AR), WCAG 2.1 AA, the
 [performance budget](/guides/performance-checklist#the-numbers-and-which-one-blocks-a-merge),
 structured data, analytics, and the "part of Adawy Group" cross-link.
 
-**Deliberately not in Phase 1:** the portals, AI features, Odoo integration,
+**Deliberately not in Phase 1:** the portals, AI features and
 e-commerce. Ship excellent websites, prove the platform, then add scope.
 
 ## What is next in the short term
@@ -141,12 +141,15 @@ Phase 2 starts with the infrastructure the portal needs:
 
 - **The shared backend service** (Node.js/NestJS): authentication (Better
   Auth), business logic, background jobs, real-time updates.
-- **Odoo integration** — read products, inventory, orders, invoices; write
-  back through APIs behind an abstraction layer ([ADR-003](/architecture/adrs)).
+- **Where business data comes from** — orders, invoices and inventory have
+  to be read from the group's business systems. Which system that is, and how
+  the backend reaches it, is open and gets its own ADR before the backend is
+  built. *Why open:* the plan once assumed Odoo, and the group does not use it
+  ([ADR-003](/architecture/adrs), withdrawn).
 
 Then the portal itself. What members can do:
 
-- See **all orders across every sub-brand** in one place, status pulled from Odoo
+- See **all orders across every sub-brand** in one place
 - Download **brand assets** organized by project
 - **Request new work** through structured intake forms (replacing email/WhatsApp)
 - View **invoices and payment history**, with online payment
@@ -161,15 +164,15 @@ autonomous) and **lead scoring** on every form across the brand sites.
 
 One internal home for the group's teams — the same idea as the client portal,
 pointed inward. Today group knowledge is scattered across email, WhatsApp,
-Drive, Notion, and Odoo; finding any single piece takes minutes and depends on
+Drive and Notion; finding any single piece takes minutes and depends on
 knowing where to look.
 
 - **Internal AI assistant** — ask in natural language, answered from the
   group's own systems (RAG over pgvector), permissions respected
-- **Internal search** across Notion, Drive, Slack, Odoo, and email — the
+- **Internal search** across Notion, Drive, Slack and email — the
   lowest-glamour feature with possibly the highest daily value
 - **Operational dashboards** — sales, operations, and marketing leadership
-  views (Metabase), including **manufacturing intelligence** over Odoo's
+  views (Metabase), including **manufacturing intelligence** over the group's
   production data: line efficiency, anomalies, supplier signals
 - **The content engine** — first-draft bilingual content in each brand's
   voice, with a human review queue; at 100+ brands content cannot be written
@@ -181,7 +184,7 @@ knowing where to look.
 
 Once all three products are live: geographic scale-out (KSA, UAE, Libya, GCC —
 localization, currency, regional payments), e-commerce as a service to
-ecosystem members, the Odoo-vs-SAP evaluation, security/compliance hardening,
+ecosystem members, security/compliance hardening,
 and specialist hires (AI, security, data). Direction, not commitments —
 decided against real delivery.
 
@@ -200,8 +203,9 @@ no role is added until the prior phase's delivery proves the need.
 
 1. **Hiring is slow** → start the backend search during Phase 1, recruit at
    the top of the market, consider regional remote.
-2. **Odoo integration complexity** → engage the Odoo administrator before
-   Phase 2; scope the first delivery to read-only if needed.
+2. **The business-data source is not chosen** → name the system and its
+   owner before Phase 2 starts; scope the first delivery to read-only if
+   needed.
 3. **Scope creep across the brand portfolio** → keep-apps-thin policy from
    day one: sub-brands customize through tokens on the shared packages;
    genuinely custom work only for flagships, explicitly scoped. Platform-wide

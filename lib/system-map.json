@@ -221,7 +221,7 @@
       "lane": "build",
       "world": "group",
       "status": "planned",
-      "summary": "The NestJS backend: auth, business logic, the Odoo integration and background jobs (ADR-009). Phase 2.",
+      "summary": "The NestJS backend: auth, business logic and background jobs (ADR-009). Phase 2.",
       "page": "/architecture/roadmap",
       "parent": "platform"
     },
@@ -288,14 +288,6 @@
       "world": "infra",
       "summary": "Analytics behind a consent banner on the platform sites (@adawy/analytics).",
       "page": "/architecture/tech-stack"
-    },
-    {
-      "id": "odoo",
-      "label": "Odoo",
-      "lane": "runs",
-      "world": "infra",
-      "summary": "The group's system of record. Running today; the integration with it is Phase 2.",
-      "page": "/architecture/systems"
     },
     {
       "id": "d-group",
@@ -526,12 +518,6 @@
       "from": "app-sites",
       "to": "vercel",
       "kind": "deploys",
-      "status": "planned"
-    },
-    {
-      "from": "app-api",
-      "to": "odoo",
-      "kind": "uses",
       "status": "planned"
     },
     {
