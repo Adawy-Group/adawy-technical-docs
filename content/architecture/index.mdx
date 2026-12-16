@@ -29,7 +29,7 @@ guide to reading it.
 | Tooling | The [content dashboard](/repositories/adawy-dashboard), in practice mode ([ADR-014](/architecture/adrs)) | — |
 | Behind them | — | the backend, PostgreSQL, both portals |
 
-Every app except `group`, `studio`, `software` and `pack` is a **holding page**. Twenty-one apps are
+Every app except `group`, `studio`, `software`, `pack` and `print` is a **holding page**. Twenty-one apps are
 live on their own domains ([Domains, DNS & Email](/architecture/domains-and-email));
 the other ten have none yet and stay `noindex`.
 The dashed line from the GitHub App back to `adawy-platform` is the
@@ -37,7 +37,7 @@ The dashed line from the GitHub App back to `adawy-platform` is the
 monorepo and, once live, publishes text and image changes into it as
 ordinary commits. Today it commits only to its practice repository
 ([how](/architecture/platform-architecture#4-commits-that-do-not-come-from-a-developer)).
-The holding pages are one branded screen each, all twenty-seven rendered by
+The holding pages are one branded screen each, every one rendered by
 `createHoldingPage` from the `@adawy/brand-app` shell. They are real apps with real deploys, which is why a
 change to `packages/ui` checks every app rather than one (and deploys the live ones).
 
@@ -70,7 +70,7 @@ department.
     versus what is only decided.
   </Cards.Card>
   <Cards.Card title="Decision Records" href="/architecture/adrs" arrow>
-    Eighteen decisions, their context and their trade-offs. The fastest way to
+    Every decision, its context and its trade-offs. The fastest way to
     absorb how this team thinks.
   </Cards.Card>
   <Cards.Card title="Design Patterns" href="/architecture/patterns" arrow>

@@ -179,8 +179,18 @@ one schema: [Forms & Enquiries](/guides/forms-and-enquiries).
 
 ## Security headers
 
-Set in `next.config.ts`, and currently inconsistent across repos. The floor for
-a new project:
+**In `adawy-platform` the floor is shared** (#507): all thirty-one apps get it
+from `securityHeaders()` in `@adawy/site/next-config`, with
+`poweredByHeader: false`, a Permissions-Policy that also refuses `payment`
+and `usb`, and `X-Frame-Options: DENY` on production only (the Vercel
+dashboard frames previews). `camera: true` lets an app use the camera on its
+own origin; only Pack's AR view and Studio's head tracking pass it. Why one
+function: until December only `group` sent the headers, and with one
+function a new app gets the floor by default instead of by someone
+remembering it.
+
+Outside the monorepo each repo sets its own in `next.config.ts`, and they are
+still inconsistent. The floor for a new project:
 
 ```ts
 poweredByHeader: false,

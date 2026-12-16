@@ -6,7 +6,7 @@ tags: ['Explanation', 'Patterns', 'Cross-repo']
 
 # Design Patterns
 
-Fourteen repositories, two worlds, no shared code between them
+Fifteen repositories, two worlds, no shared code between them
 ([ADR-010](/architecture/adrs)) — and yet the same seven shapes keep appearing.
 They are not house style. Each one is the scar left by a specific bug, and each
 is written here with that bug attached, because **a pattern without its failure
@@ -177,7 +177,9 @@ the department's most-applied pattern, and it has its own record:
 
 | The rule | How it is enforced |
 | -------- | ------------------ |
-| `platform/` never imports `features/`; `lib/` holds no React | `no-restricted-imports` blocks **generated from the layering** in `apps/group/eslint.config.js` |
+| `platform/` never imports `features/`; `lib/` holds no React | `no-restricted-imports` blocks **generated from the folders on disk** in `apps/group/eslint.config.js`, relative paths included |
+| No import loops between files or folders | `structure.test.ts` (`createStructureTest`) in group, pack, software and studio, because a loop fails at runtime far from its cause |
+| A live site can send its form mail | `parseMailEnv` with `requiredInProduction` fails a production build with no Resend key or sender, because without them every submission is dropped behind a console line |
 | Layouts mirror in Arabic | Physical Tailwind classes (`ml-`, `left-`, `text-left`) are **errors**, with the replacement in the message |
 | GSAP is registered once | `gsap`/`lenis` imports banned outside the motion gateway |
 | Every URL carries its locale | `next/link` and `next/navigation`'s router APIs banned in app code |

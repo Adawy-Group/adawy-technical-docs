@@ -37,13 +37,45 @@ operations through our systems — these rules protect that trust.
   measures already handle at this volume.
 - **Set the response-header floor** on every project:
   `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and
-  `poweredByHeader: false`. The current state across repos is inconsistent, and
-  the reasoning — including why CSP is deliberately deferred — is on
+  `poweredByHeader: false`. Every `adawy-platform` app gets it from one shared
+  function; the other repos are still inconsistent. The reasoning, including
+  why CSP is deliberately deferred, is on
   [Next.js & React](/standards/nextjs#security-headers).
+- **CI that runs a PR's code holds no deploy credential.** The platform's
+  `verify` job gets a short-lived, cache-only Turborepo token through the
+  Vercel OIDC policy `platform-ci-cache`, because it runs every dev
+  dependency and the PR's own code, either of which could read a deploy token
+  ([CI and deployment](/repositories/adawy-platform#ci-and-deployment)).
 - **A pre-launch site must be `noindex` and must be *verified* `noindex`.**
   Check the live URL, not the code: the switch is duplicated across two files
   in most repos and is a different mechanism in one
   ([client projects](/how-we-work/client-projects#the-go-live-switch)).
+
+## Form submissions we keep
+
+Since 14 December 2026 every form on `adawy-platform` saves a private copy of
+what it sends the team (the message and any uploaded files) to a private
+Vercel Blob store, kept for **90 days** and then deleted by the store itself
+(`KEEP_DAYS` in `packages/mail/src/save-copy.ts`). It runs on production
+only, so previews and local runs store nothing. *Why:* a bounced or misrouted
+mail used to lose the enquiry for good; the copy is the fallback
+([forms & enquiries](/guides/forms-and-enquiries)).
+
+What that asks of you:
+
+- **Read a copy only to recover an enquiry or application that did not
+  arrive.** It holds visitors' names, contact details, CVs and artwork.
+- **Do not raise `KEEP_DAYS` or add a store without a decision.** How long
+  the department keeps personal data is a policy choice, not a code default.
+
+<Callout type="warning">
+  **Open gap, not yet policy.** Only Pack's two forms tell the visitor that a
+  copy is kept for 90 days. The forms on `group`, `studio`, `software` and
+  `print` store the same kind of copy without saying so. This is tracked as a
+  platform gap: the retention period and the notice have not been decided as
+  department policy, so do not cite this page as one. Until then, a new form
+  that stores a copy should carry Pack's notice.
+</Callout>
 
 ## Application security — Phase 2 <Badge tone="planned">Decided, not built</Badge>
 
