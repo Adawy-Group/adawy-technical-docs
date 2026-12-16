@@ -17,7 +17,7 @@ a rule without a reason is a candidate for deletion.
 - **No `any` in committed code.** Use `unknown` + narrowing, or fix the type.
   *Why:* `any` silently disables the protection we pay for.
 - **Validate at the boundary with Zod.** Every external input — form
-  submissions, API responses, Odoo webhooks, CMS content — is parsed with a
+  submissions, API responses, webhooks, CMS content — is parsed with a
   Zod schema before it enters typed code. *Why:* types are compile-time only;
   the boundary is where runtime reality enters.
 - **Every export carries one sentence of TSDoc.** One plain sentence saying

@@ -1,6 +1,6 @@
 ---
 title: Our Systems
-description: Every system the group runs or is replacing — the platform, the content dashboard, the planned backend, Odoo as the system of record, the retired WordPress site, and the client sites that stay on WordPress.
+description: Every system the group runs or is replacing — the platform, the content dashboard, the planned backend, the retired WordPress site, and the client sites that stay on WordPress.
 tags: ['Explanation', 'Reference']
 ---
 
@@ -18,7 +18,7 @@ for clients is a separate track with separate rules — see
 | **Brand sites platform** | One Turborepo monorepo: a thin Next.js app per Adawy brand — thirty-one today: five full sites (`apps/group`, `apps/studio`, `apps/software`, `apps/pack` since 6 December 2026 and `apps/print` since 14 December), three flagship holding pages (`supplies`, `marketing`, `bizdev`) and twenty-three more holding pages for the brands added in September 2026, every holding app on one shared shell — all on shared `@adawy/*` packages, each its own Vercel project; twenty-one are on their own domains since December 2026, and of the fifteen the October audit found waiting on DNS, only adawyprivatelabel.com still does ([the audit](/architecture/domains-and-email#the-rest-of-the-portfolio-the-27-october-audit)) | <Badge tone="live">Built</Badge> Phase 1 |
 | **The multi-tenant app** | One `apps/sites` mapping hostname → brand config, for the long tail ([ADR-008](/architecture/adrs)) | <Badge tone="planned">Decided, not built</Badge> |
 | **Shared design system** | The eleven `@adawy/*` packages: `tokens` (every brand colour, typed once; [ADR-017](/architecture/adrs)), `ui` (shadcn primitives and the Tailwind v4 theme slots), `motion` (GSAP + Lenis), `i18n` (locales + direction), `site` (identity, routes, metadata, the group's JSON-LD), `brand-app` (the brand-app shell and holding page), `analytics` (PostHog behind consent), `gl` (WebGL renderers), `mail` (form mail), plus `eslint-config` and `typescript-config`, which machine-enforce the rules the others assume | <Badge tone="live">Built</Badge> the most important technical deliverable |
-| **Backend service** | Node.js (NestJS) in the same monorepo as `apps/api` ([ADR-009](/architecture/adrs)): authentication, business logic, Odoo integration, background jobs, real-time | <Badge tone="planned">Phase 2</Badge> first build of the phase |
+| **Backend service** | Node.js (NestJS) in the same monorepo as `apps/api` ([ADR-009](/architecture/adrs)): authentication, business logic, background jobs, real-time | <Badge tone="planned">Phase 2</Badge> first build of the phase |
 | **Client portal** | portal.adawygroup.com (the Strategic Plan says adawy.com; [undecided](/architecture/roadmap#phase-2--the-client-portal)) — orders across all sub-brands, brand assets, invoices, structured intake, AI assistant | <Badge tone="planned">Phase 2</Badge> the flagship |
 | **Employee portal** | One internal home: internal AI assistant, search across all company systems, operational dashboards, content engine | <Badge tone="planned">Phase 3</Badge> |
 | **AI solutions** | Member-facing assistants and lead scoring; internal assistant, search, content engine, manufacturing intelligence | <Badge tone="planned">Phases 2–3</Badge> |
@@ -56,13 +56,13 @@ source of truth.
 | -------------------- | -------------------------------------------- |
 | All brand websites — one Vercel project per app | Authentication and sessions |
 | The content dashboard (`admin.adawygroup.com`) | |
-| SSR and static generation | Business logic and Odoo integration |
+| SSR and static generation | Business logic |
 | Client portal UI | Background jobs and scheduled tasks |
 | Image optimization | Real-time connections (Pusher) for the portal |
-| Preview deployments per PR (affected apps only) | Webhooks from Odoo |
+| Preview deployments per PR (affected apps only) | Incoming webhooks |
 
 The split exists because Vercel functions can't hold persistent connections
-and time out on long-running jobs — fine for serving pages, wrong for Odoo
+and time out on long-running jobs — fine for serving pages, wrong for
 webhooks and queues. PostgreSQL runs managed (Supabase or Neon); Redis on
 Upstash. The backend column is still a plan; the one managed database that
 exists today is the dashboard's login store, a Neon Postgres database added
@@ -74,19 +74,6 @@ Two client sites run on neither column: **aladawyshop.com** (WordPress + WooComm
 sells on **Shopify**: the department builds its theme and a small app on
 Cloudflare Workers, and the store itself stays in the client's Shopify account
 ([`icoffee`](/repositories/icoffee), [ADR-016](/architecture/adrs)).
-
-## Odoo — the system of record
-
-The group runs on **Odoo** for accounting, payroll, inventory, supply chain,
-HR, and manufacturing. **We keep it permanently** and build custom layers on
-top through its APIs. Commodity functions (payroll, tax compliance) are not
-where we differentiate; client experience, dashboards, and AI are.
-
-Flow example (hypothetical — no brand takes orders online yet): a client
-orders on a Group brand site → the backend writes the order to Odoo → Odoo handles inventory, accounting, fulfilment → the client sees
-status in the portal, surfaced from Odoo via our cache. Odoo's current API is
-deprecated in Odoo 22 (late 2028), so the integration sits behind an
-abstraction layer — migrating is one or two sprints, not a rewrite.
 
 ## The legacy system (what we are replacing, and why)
 

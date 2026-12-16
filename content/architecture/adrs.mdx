@@ -19,7 +19,7 @@ through for the 10% of occasions where the reasoning matters.
 | - | ----------------------------- | ----- | ---------- |
 | [001](#adr-001--one-monorepo-a-thin-app-per-brand-on-shared-packages) | Group brand sites are thin apps in one monorepo, on shared `@adawy/*` packages | <Badge tone="live">Built</Badge> | Group work |
 | [002](#adr-002--rebuild-on-a-code-first-stack-instead-of-patching-wordpress) | Rebuild on Next.js rather than optimise WordPress | <Badge tone="live">In progress</Badge> | Everything |
-| [003](#adr-003--keep-odoo-as-the-system-of-record) | Keep Odoo permanently; build the differentiating layer on its APIs | <Badge tone="planned">Phase 2</Badge> | Backend |
+| [003](#adr-003--keep-odoo-as-the-system-of-record) | Keep Odoo as the system of record. **Withdrawn:** the group does not use Odoo | <Badge tone="neutral">Withdrawn</Badge> | Backend |
 | [004](#adr-004--defer-the-cms-content-is-managed-in-the-repo-for-now) | Defer the CMS; content lives in the repo and ships by PR — text and images can now also be edited through the dashboard ([014](#adr-014--a-content-dashboard-that-commits-to-the-site-repos-not-a-cms)) | <Badge tone="building">Deferred</Badge> | Group work |
 | [005](#adr-005--aladawy-shop-ships-as-a-quote-request-not-a-checkout) | Aladawy Shop's checkout is a quote request — no cart, no payment. Amended: the live shop is WordPress ([015](#adr-015--the-aladawy-client-sites-stay-on-wordpress)) and adds cash on delivery and accounts | <Badge tone="live">Built</Badge> amended | One client |
 | [006](#adr-006--every-brand-keeps-its-own-domain-cross-linked-to-the-group) | Every brand keeps its own domain, cross-linked both ways | <Badge tone="live">Built</Badge> | Group work |
@@ -95,6 +95,15 @@ was wrong is the most useful thing in the file.
 
 ## ADR-003 — Keep Odoo as the system of record
 
+<Callout type="warning">
+  **Withdrawn on 16 December 2026.** The premise was wrong: the group does
+  not run on Odoo. Nothing in the handbook builds on this record any more.
+  Which system the Phase-2 backend reads orders, invoices and inventory from
+  is an open question, and it gets its own ADR when Phase 2 starts. The
+  record stays, marked withdrawn, so the history of what was assumed stays
+  readable.
+</Callout>
+
 - **Context:** The group runs finance, inventory, payroll, HR, and
   manufacturing on Odoo. Custom ERPs almost always end in regret.
 - **Decision:** Keep Odoo permanently. Build differentiating layers (portal,
@@ -167,7 +176,7 @@ was wrong is the most useful thing in the file.
 
 <Callout type="info">
   **Superseded scope.** An earlier version of this record committed the group
-  to a shared custom-commerce platform (catalog synced from Odoo, Paymob +
+  to a shared custom-commerce platform (a synced catalog, Paymob +
   Fawry) with Aladawy Shop as its first tenant. That framing was wrong on the
   premise: Aladawy Shop is a client project, so it cannot be the group's
   commerce platform. Group commerce is unscheduled and will get its own ADR
@@ -231,7 +240,7 @@ was wrong is the most useful thing in the file.
 
 ## ADR-009 — The Phase-2 backend joins the same monorepo
 
-- **Context:** The NestJS backend (auth, Odoo integration, jobs) could live in
+- **Context:** The NestJS backend (auth, business logic, jobs) could live in
   its own repository or in the platform monorepo. The team is small and the
   frontend and backend share TypeScript contracts (API types, Zod schemas).
 - **Decision:** The backend lives in the monorepo as `apps/api`, deployed to
