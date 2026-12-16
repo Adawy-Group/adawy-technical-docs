@@ -8,5 +8,5 @@ export default {
   patterns: 'Design Patterns',
   roadmap: 'Roadmap & Phases',
   adrs: 'Decision Records (ADRs)',
-  glossary: 'Vocabulary & Map'
+  glossary: 'apps/group Routes & Vocabulary'
 }

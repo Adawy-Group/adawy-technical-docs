@@ -23,7 +23,7 @@ to confuse you.
 site is `adawygroup.com`, built from `apps/group`.
 
 **Adawy Pack** — a **Group brand**. Lives at `apps/pack` in the
-[platform monorepo](/repositories/adawy-platform). Currently a holding page.
+[platform monorepo](/repositories/adawy-platform). Its own site since December 2026: a 3D packaging story, products, a design editor and a quote.
 
 **Aladawy Pack** — a **client**: Aladawy Pack for Printing & Packaging, a
 flexible-packaging manufacturer founded in 1971. Its live website,
@@ -61,9 +61,10 @@ other businesses, one standalone repo each
 ([ADR-010](/architecture/adrs), [client projects](/how-we-work/client-projects)).
 
 **Holding page** — a single branded screen standing in for an unbuilt site.
-Every platform app except `apps/group`, `apps/studio`, `apps/software` and
-`apps/pack` is a holding page today, each one `createHoldingPage` call: four
-flagships (`print`, `supplies`, `marketing`, `bizdev`) on their own domains,
+Every platform app except `apps/group`, `apps/studio`, `apps/software`,
+`apps/pack` and `apps/print` is a holding page today, each one
+`createHoldingPage` call: three flagships (`supplies`, `marketing`,
+`bizdev`) on their own domains,
 and twenty-three brands added in September 2026, thirteen of them on their own
 domains since December. So is the current state of `jumeira`. They are real apps with real
 deploys, which is why a shared-package change verifies every app that compiles
@@ -202,9 +203,10 @@ before new work starts.
 added via PR. [The records](/architecture/adrs) are the fastest way to absorb
 how this team thinks.
 
-**Verify job** — the CI job running lint, typecheck, test and build across
-every app and package, unfiltered on purpose so one app's change cannot break a
-sibling. It is called `verify` in the platform, this handbook and
+**Verify job** — the CI job running lint, typecheck, test and build. In the
+platform it checks every package a change reaches and everything that depends
+on it (`scripts/ci/plan.mts`, since #474), so one app's change cannot break a
+sibling unseen. It is called `verify` in the platform, this handbook and
 `aladawy-pack`; `Checks` in `jumeira`; and in `zad-alhkoul` it is a reusable
 `verify.yml` workflow that both `ci.yml` and `deploy.yml` call, so its check
 reads `verify / …`. Read the repo's own workflow before quoting a job name.

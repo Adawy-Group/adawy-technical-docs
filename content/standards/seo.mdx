@@ -31,7 +31,8 @@ asks to be in search results. A site that is not indexed is closed on purpose.
 | adawygroup.com | Next.js (platform) | Yes | Organization, WebSite, founder | Yes |
 | adawypack.com | Next.js (platform) | Yes | Organization, WebSite, services and offers; WebPage and breadcrumbs on the quote, compare and editor pages | Yes |
 | adawystudio.com | Next.js (platform) | Yes | Organization, WebSite | Yes |
-| adawyprint.com, adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
+| adawyprint.com | Next.js (platform) | Yes | Organization, WebSite, Service with an OfferCatalog, FAQPage, BreadcrumbList, ContactPage on the quote | Yes, since December 2026 |
+| adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
 | adawybusinessdevelopment.com | Next.js (platform) | Yes | Organization | No |
 | adawysoftware.com | Next.js (platform) | Yes, since December 2026 | Organization, WebSite | Yes |
 | 13 brand holding pages on their own domains since December 2026 (adawyadvertising.com, adawytv.com, adawyshop.com and the rest, [the list](/architecture/domains-and-email#the-domains)) | Next.js (platform) | Yes | Organization | No |
@@ -258,8 +259,8 @@ rough order of value:
    Baron Menu, and **WebSite** structured data on every platform site that
    lacks it.
 3. **`llms.txt`** on every site that lacks one. The group site has had one
-   since 8 December 2026; Print, Supplies, Marketing Solutions and Business
-   Development come next, because they already have their domains.
+   since 8 December 2026 and Print since 15 December; Supplies, Marketing
+   Solutions and Business Development come next, because they already have their domains.
 4. **adawybusinessdevelopment.com stops blocking Google-Extended**, so Gemini
    can quote it like the other sites. This is Cloudflare's managed
    `robots.txt` setting, in a Cloudflare account held outside the

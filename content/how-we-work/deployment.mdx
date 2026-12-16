@@ -198,6 +198,13 @@ more than the four turbo tasks:
 | **Check formatting** | `pnpm format:check` at the root. Runs even when Verify failed, so one push reports every problem it has |
 | **Accessibility** | Serves the production build of `group` and runs axe-core over every route, asserting **zero WCAG A/AA violations** — whenever `group` was built |
 
+`verify` holds **no deploy credential**. Its Turborepo cache token is
+short-lived and opens only the cache, exchanged through the Vercel OIDC policy
+`platform-ci-cache` (#504). Why: `verify` runs a PR's code and every dev
+dependency, and it used to fall back to the deploy token for the cache.
+Dependabot's runs, and any run whose exchange fails, run with a cold cache
+instead of failing.
+
 Four rules are deliberate:
 
 - **Checking follows the dependency graph; building and deploying follow what
@@ -215,9 +222,13 @@ Four rules are deliberate:
 - **Every doubt checks everything.** A root config change, a missing base
   commit or any resolution error checks every app. Deploys stay bounded by the
   rules above, so a fallback costs minutes, never the deploy cap.
-- **Parked apps ship by hand.** An app not in `LIVE` in `scripts/ci/plan.mts`
-  is never built or deployed automatically. A shared change that breaks only
-  its build shows up on its next hand deploy.
+- **Apps outside `LIVE` ship by hand.** An app not in `LIVE` in
+  `scripts/ci/plan.mts` is never built or deployed automatically. A shared
+  change that breaks only its build shows up on its next hand deploy. When a
+  merge reaches a *live* site outside `LIVE`, the run says so: a warning
+  titled "Live sites left on older code" and the ready
+  `gh workflow run deploy.yml -f apps="…"` command that catches them up
+  (#506).
 
 A hand run (*Run workflow* in the Actions tab) takes an optional list of apps,
 and deploys only from `main`, because a hand run from a branch would ship
@@ -262,11 +273,14 @@ unmerged code to production.
   ignore list covers both, which is why this only bites once someone adds a
   `.vercelignore`.
 - **Only `LIVE` apps ship on merge.** `LIVE` in `scripts/ci/plan.mts` names
-  the launched apps; a push never deploys any other app to production, so a
+  the apps a merge ships; a push never deploys any other app to production, so a
   domain still serving a holding page is safe from `main`. It replaced the
   `HELD` list that kept Pack's holding page up until its launch on 6
-  December. A hand run can ship any app, so don't name one whose domain must
-  not be replaced.
+  December. Leaving a live site out of `LIVE` is deliberate, not an
+  oversight: shipping every live site on each shared change would meet the
+  free plan's 100 deploys a day, so the rest catch up by the hand run the
+  merge prints. A hand run can ship any app, so don't name one whose domain
+  must not be replaced.
 - **IndexNow runs after each production deploy** of an app with a domain,
   with `continue-on-error`, so a failed ping never fails a deploy.
 - **Each PR gets one previews comment**, rewritten in place rather than piling

@@ -35,7 +35,7 @@ through for the 10% of occasions where the reasoning matters.
 | [016](#adr-016--the-icoffee-store-stays-on-shopify) | The ICOFFEE store stays on Shopify: the department builds its theme and a small app, and the checkout runs on draft orders | <Badge tone="live">Built</Badge> live since 20 Oct 2026 | One client |
 | [017](#adr-017--one-typed-token-source-generates-every-brands-css-and-colour-constants) | Brand palettes and the shared token contract live once, as typed hex data in `@adawy/tokens`; CSS and every non-CSS colour are generated or imported from it | <Badge tone="live">Built</Badge> 9 Dec 2026, every app | `adawy-platform` |
 | [018](#adr-018--the-handbooks-interactive-diagrams-are-a-house-component-over-checked-data) | The handbook's interactive system map is a house React component over a JSON file the link check validates; no diagram library | <Badge tone="live">Built</Badge> 11 Dec 2026 | `adawy-technical-docs` |
-| [019](#adr-019--motion-is-a-shared-vocabulary-of-named-curves-and-springs-the-consent-note-is-one-shared-component) | Motion values (curves and Apple-style springs) are named tokens and every site shares one pause and one consent note; engines stay plural | <Badge tone="building">In review</Badge> PR #515 | `adawy-platform` |
+| [019](#adr-019--motion-is-a-shared-vocabulary-of-named-curves-and-springs-the-consent-note-is-one-shared-component) | Motion values (curves and Apple-style springs) are named tokens and every site shares one pause and one consent note; engines stay plural | <Badge tone="live">Built</Badge> 15 Dec 2026 (#515) | `adawy-platform` |
 
 ## How to add one
 
@@ -659,6 +659,15 @@ was wrong is the most useful thing in the file.
     as one machine and costs hours per figure; it could still suit a single
     flow, such as a dashboard publish, later. If the map outgrows its lanes,
     revisit React Flow here first.
+- **Amended 16 December 2026:** the map opens at the top level. A node may
+  name a `parent` (one level deep, checked by `check-links.mjs`); until the
+  reader opens it, its children fold into it and their lines are redrawn from
+  it. This took the first view from 48 boxes to 39 and dropped the densest
+  lane, with no dependency. React Flow was weighed again and rejected again:
+  at this size the problem is how much is on screen, which zooming does not
+  change. The sixty-node trigger above still stands, and
+  [LikeC4](https://likec4.dev) (one model, many C4 views) is the first thing
+  to look at past it.
 
 ## ADR-019 — Motion is a shared vocabulary of named curves and springs; the consent note is one shared component
 

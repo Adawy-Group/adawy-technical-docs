@@ -24,7 +24,7 @@ adawy-platform/
 │   ├── studio/     Adawy Studio  → adawystudio.com (the full site)
 │   ├── software/   Adawy Software → adawysoftware.com (the full site)
 │   ├── pack/       Adawy Pack    → adawypack.com (the full site)
-│   ├── print/      Adawy Print   → adawyprint.com (holding page)
+│   ├── print/      Adawy Print   → adawyprint.com (services and a quote)
 │   ├── supplies/   Adawy Supplies → adawysupplies.com (holding page)
 │   ├── marketing/  Adawy Marketing Solutions → adawymarketingsolutions.com (holding page)
 │   ├── bizdev/     Adawy Business Development → adawybusinessdevelopment.com (holding page)
@@ -46,9 +46,9 @@ adawy-platform/
 ```
 
 <Callout type="info">
-  **Today** thirty-one apps and all eleven packages exist. Four are full sites
-  (`apps/group`, `apps/studio`, `apps/software`, `apps/pack`); the other
-  twenty-seven are
+  **Today** thirty-one apps and all eleven packages exist. Five are full sites
+  (`apps/group`, `apps/studio`, `apps/software`, `apps/pack`,
+  `apps/print`); the others are
   **holding pages** — one branded screen each, all on the `@adawy/brand-app`
   shell since 8 November 2026 and each a single `createHoldingPage` call since
   23 November — which is why a change to
@@ -78,6 +78,12 @@ machinery in `platform/`** ([ADR-011](/architecture/adrs)). A feature is
 visitor sees; cross-cutting machinery is a `platform/` module. The boundary
 law (platform never imports features; cross-feature only via barrels; lib has
 no React/three.js; scene has no React) is enforced by lint, not memory. The
+lint rules are generated from the folders actually in `features/`, and
+relative-path imports are held to the same bans, so a new feature is covered
+without touching the config. Import loops, between files or between folders,
+fail a `structure.test.ts` in `group`, `pack`, `software` and `studio`
+(`createStructureTest` from `@adawy/site/testing`), because a loop runs until
+the import order shifts and then fails with an `undefined` far from its cause. The
 full route → feature map and the site's working vocabulary live in the
 [glossary](/architecture/glossary).
 

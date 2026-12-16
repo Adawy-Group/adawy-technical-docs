@@ -210,6 +210,10 @@ if (!fs.existsSync(MAP_FILE)) {
   for (const n of map.nodes) {
     if (!LANES.has(n.lane)) problems.push(`${MAP_FILE}: node "${n.id}" is in lane "${n.lane}" — no such lane`)
     if (!WORLDS.has(n.world)) problems.push(`${MAP_FILE}: node "${n.id}" has world "${n.world}" — not one of ${[...WORLDS]}`)
+    // A missing parent throws in the browser; a parent that itself folds would hide the box at every level.
+    const parent = n.parent && map.nodes.find((p) => p.id === n.parent)
+    if (n.parent && !parent) problems.push(`${MAP_FILE}: node "${n.id}" has parent "${n.parent}" — no such node`)
+    if (parent?.parent) problems.push(`${MAP_FILE}: node "${n.id}" folds into "${n.parent}", which folds too — one level only`)
   }
   for (const e of map.edges) {
     if (!KINDS.has(e.kind)) problems.push(`${MAP_FILE}: edge ${e.from} → ${e.to} has kind "${e.kind}" — not one of ${[...KINDS]}`)

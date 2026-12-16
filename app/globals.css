@@ -513,7 +513,7 @@ html.dark .adawy-map [data-planned] { --w: var(--adawy-muted); }
 .adawy-map-lanes {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--lanes, 4), minmax(0, 1fr));
   gap: 0 2.25rem;
   margin-top: 1.25rem;
 }
@@ -687,9 +687,16 @@ html.dark .adawy-map [data-planned] { --w: var(--adawy-muted); }
   text-decoration-color: currentColor;
 }
 
+.adawy-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.625rem;
+}
+
 .adawy-map-more {
   display: inline-block;
-  margin-top: 0.625rem;
+  cursor: pointer;
   color: var(--x-color-primary-600);
   font-weight: 500;
   text-underline-offset: 0.2em;

@@ -6,9 +6,10 @@ tags: ['Reference', 'Start here', 'Platform']
 
 # System Map
 
-Every repository the department owns, read left to right: the **code**, what
-it **builds** inside the monorepo, the **host or service** it runs on, and
-the **live** address a visitor opens. Point at a box to light up its
+Every repository the department owns, read left to right: the **code**, the
+**host or service** it runs on, and the **live** address a visitor opens.
+Choose **Inside adawy-platform** to open the monorepo and see what it
+**builds**. Point at a box to light up its
 connections; select it to keep the details below the map, with each
 connection listed as text and a link to the page that explains it.
 
@@ -18,6 +19,12 @@ connection listed as text and a link to the page that explains it.
 
 ## Reading it
 
+- **It opens one level up.** The apps and packages inside `adawy-platform`
+  are folded into it, and their lines are drawn from it, until you open it
+  with **Inside adawy-platform** or from its details. *Why:* the first look is
+  for "where does this live", and the monorepo's insides double the boxes and
+  more than double the lines. It is the C4 model's idea of one level at a
+  time; panning or zooming a full canvas would keep every box on screen.
 - **Colour is the world**, the same as the badges everywhere else in the
   handbook: green is Group work, blue is client work, violet is the
   department's own tools, and grey is a host or service. *Why:* the world
@@ -39,8 +46,8 @@ connection listed as text and a link to the page that explains it.
   connections are still listed in full when you select it. *Why:* dozens of
   lines drawn across one narrow column cross each other into noise.
 
-Some boxes stand for a group, so the map stays readable: the twenty-seven
-holding apps are one box, and so are their seventeen domains. Their detail is
+Some boxes stand for a group, so the map stays readable: the brand holding
+apps are one box, and so are their domains. Their detail is
 on [the platform page](/repositories/adawy-platform) and
 [Domains, DNS & Email](/architecture/domains-and-email).
 
@@ -55,4 +62,6 @@ a stale diagram is believed longer.
 What the build cannot check is the facts inside a box: a count, a domain, a
 date. Those are re-read against the code at each resync, like every other
 page here. When you add a repository, add its box and its lines in the same
-pull request as its page; the build will remind you if you forget.
+pull request as its page; the build will remind you if you forget. A box that
+lives inside another names it in `parent`, one level deep, and the build
+checks that too.

@@ -177,9 +177,10 @@ cPanel**, not Next.js on Vercel ([ADR-015](/architecture/adrs)).
 - **No third-party analytics holding our user data** — Vercel Analytics on the
   frontend, self-hosted Metabase for internal dashboards. That is the aim, not
   today's state: the platform sends its events to PostHog's cloud, behind a
-  consent banner, and adawygroup.com also runs the SEO team's Google Tag
-  Manager and the Meta Pixel for every visitor, because the marketing and SEO
-  teams measure their campaigns with them
+  consent note, and adawygroup.com also runs the SEO team's Google Tag
+  Manager and the Meta Pixel, because the marketing and SEO teams measure
+  their campaigns with them. Since December both stop after a visitor
+  declines, but run until the visitor answers
   ([the platform](/repositories/adawy-platform#things-that-will-surprise-you)).
 
 > Every component is owned by the group except the few cloud services that

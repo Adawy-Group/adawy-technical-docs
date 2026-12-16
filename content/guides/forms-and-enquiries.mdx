@@ -79,11 +79,32 @@ complete until a **test submission has arrived in the client's actual inbox**.
 
 The platform delivers through **Resend**, configured with `RESEND_API_KEY`,
 `INQUIRY_TO` and `INQUIRY_FROM` (the software chat's are `CHAT_TO` and
-`CHAT_FROM`, Pack's `CONTACT_TO` and `CONTACT_FROM`), each app parsing them
-with `parseMailEnv` from `@adawy/mail`. Each must be declared in `turbo.json`
+`CHAT_FROM`, Pack's and Print's `CONTACT_TO` and `CONTACT_FROM`), each app
+parsing them with `parseMailEnv` from `@adawy/mail`. Each must be declared in `turbo.json`
 so a changed value busts the right build cache, and they are documented in
 `apps/group/.env.example` and `apps/software/.env.example`
 ([security](/standards/security)).
+
+**On the platform, two things now stop mail failing in silence:**
+
+- **A production build without mail config fails.** Every app with a form
+  passes `requiredInProduction` to `parseMailEnv`, so a production deploy
+  with no `RESEND_API_KEY` or no sender stops at build time instead of
+  going live and dropping every submission behind a console line. Previews
+  and local runs keep the stub behaviour above.
+- **Every submission is saved as a private copy for 90 days.** Each send
+  names a `keep` folder (`group/inquiry`, `group/application`,
+  `pack/message`, `pack/quote`, `print/quote`, `software/chat`,
+  `studio/inquiry`, `studio/application`), and `@adawy/mail` writes the
+  team mail and its files to the private Vercel Blob store, which deletes
+  them after 90 days. Production only; it never throws and never holds the
+  visitor's submit, and a failed save logs `[submission:unsaved]`. Why: a
+  bounced or misrouted mail no longer loses the enquiry, because the copy can
+  be read from Blob. A new form gets its own `keep` folder, and see the
+  [open gap](/standards/security#form-submissions-we-keep) on telling visitors.
+
+Neither replaces the test submission below: the build check cannot know the
+recipient exists, and a copy nobody reads is not a delivered enquiry.
 
 **Check the recipient exists before launch.** Studio's job applications went
 to hiring@adawystudio.com, an address the mail server did not have. Resend
@@ -113,7 +134,7 @@ above, is what catches this.
 | ---- | ----- |
 | `aladawy-shop` | `lib/schemas/quote-request.ts`, `lib/enquiry.ts`, `lib/rate-limit.ts`, `app/api/quote/route.ts` |
 | `aladawy-pack` | `lib/schemas/`, `lib/enquiry.ts`, `app/api/contact/route.ts`, `app/api/quote/route.ts` |
-| `adawy-platform` | `apps/group/features/contact/` (schema, service, email and the multi-step inquiry form), the Server Action in `apps/group/app/[locale]/contact/actions.ts`, `apps/pack/lib/quote/` (a step-by-step quote that takes files), and `packages/mail` (mailer, sender headers, rate limit, mail env) |
+| `adawy-platform` | `apps/group/features/contact/` (schema, service, email and the multi-step inquiry form), the Server Action in `apps/group/app/[locale]/contact/actions.ts`, `apps/pack/lib/quote/` and `apps/print/lib/quote/` (step-by-step quotes that take files), and `packages/mail` (mailer, sender headers, rate limit, mail env, and `src/save-copy.ts` for the private copies) |
 
 The platform's version is the most developed: a multi-step form with country
 and industry fields, a typed email template, and its own tests. Read it before
