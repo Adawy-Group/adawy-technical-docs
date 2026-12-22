@@ -31,7 +31,7 @@ asks to be in search results. A site that is not indexed is closed on purpose.
 | adawygroup.com | Next.js (platform) | Yes | Organization, WebSite, founder | Yes |
 | adawypack.com | Next.js (platform) | Yes | Organization, WebSite, services and offers; WebPage and breadcrumbs on the quote, compare and editor pages | Yes |
 | adawystudio.com | Next.js (platform) | Yes | Organization, WebSite | Yes |
-| adawyprint.com | Next.js (platform) | Yes | Organization, WebSite, Service with an OfferCatalog, FAQPage, BreadcrumbList, ContactPage on the quote | Yes, since December 2026 |
+| adawyprint.com | Next.js (platform) | Yes | Organization, WebSite, Service with an OfferCatalog, FAQPage, BreadcrumbList ([one is a warning](#the-menu-breadcrumb-on-adawy-print)), ContactPage on the quote | Yes, since December 2026 |
 | adawysupplies.com, adawymarketingsolutions.com | Next.js (platform) | Yes | Organization | No |
 | adawybusinessdevelopment.com | Next.js (platform) | Yes | Organization | No |
 | adawysoftware.com | Next.js (platform) | Yes, since December 2026 | Organization, WebSite | Yes |
@@ -108,6 +108,45 @@ denser: a Latin count would force padding into the sentence.
   platform site, and more where the page has it to give (services, products,
   FAQ, breadcrumbs). *Why:* it is how search engines and assistants learn the
   facts (name, address, what the company does) without reading the design.
+
+### The menu breadcrumb on Adawy Print
+
+<Callout type="warning">
+  The Arabic home page of adawyprint.com carries a breadcrumb that lists the
+  whole menu. The SEO team needs it and asked for it on 22 December 2026; the
+  software team advised against it. **Do not copy it to another page or
+  another site.**
+</Callout>
+
+**What was asked.** The SEO team's document gives one `BreadcrumbList` of
+twelve steps: Home, About, Services, six services, Capabilities, Work,
+Contact. It is on `/ar` with their names and their order. The document names
+no page, so we put it on the Arabic home page. *Why there:* it was the only
+Arabic page with no breadcrumb. Every other page already has its own, such as
+Home → Services → Commercial printing, and those did not change.
+
+**Why we advised against it.**
+
+- **A breadcrumb is a place, not a menu.** Google reads it as "the page's
+  position in the site hierarchy", so this one says that Contact is under
+  Work, Work is under Capabilities, and so on. None of that is true of the
+  site.
+- **On any other page it would compete with the correct one.** Google accepts
+  more than one breadcrumb on a page, so it could show the wrong one in the
+  results.
+- **It is not the full site.** Two services (finishing and binding, prepress
+  and proofs), the quote page and the English pages are not in it.
+
+**When to remove it.** If Search Console reports a breadcrumb problem on
+`/ar`, or Google shows this trail under a result, tell the SEO team and take
+it out: it is `menuBreadcrumb` in `apps/print/lib/seo/structured-data.ts`,
+and its test sits beside it. The test holds the list to the SEO team's words,
+so renaming one of these pages or services fails it. *Why:* the list is
+theirs, so a changed name goes back to them first.
+
+Google's rules:
+[breadcrumbs](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb),
+[structured data in general](https://developers.google.com/search/docs/appearance/structured-data/sd-policies).
 
 ### Sitemaps
 
